@@ -41,7 +41,8 @@ public class InboxServlet extends HttpServlet
 				store.close();
 				
 				Collections.reverse(mails);
-				req.setAttribute("mails", mails);
+				req.setAttribute("conversations", mails);
+				req.setAttribute("conversationCount", mails.size());
 				req.getRequestDispatcher("/WEB-INF/views/inbox.jsp").forward(req, resp);
 			}
 			catch(MessagingException e)

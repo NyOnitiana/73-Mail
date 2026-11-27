@@ -10,12 +10,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="${ctx}/cssfile/base.css">
-    <link rel="stylesheet" href="${ctx}/cssfile/layout.css">
-    <link rel="stylesheet" href="${ctx}/cssfile/header.css">
-    <link rel="stylesheet" href="${ctx}/cssfile/sidebar.css">
-    <link rel="stylesheet" href="${ctx}/cssfile/inbox.css">
-    <link rel="stylesheet" href="${ctx}/cssfile/compose.css">
+    <link rel="stylesheet" href="${ctx}/css/base.css">
+    <link rel="stylesheet" href="${ctx}/css/layout.css">
+    <link rel="stylesheet" href="${ctx}/css/header.css">
+    <link rel="stylesheet" href="${ctx}/css/sidebar.css">
+    <link rel="stylesheet" href="${ctx}/css/inbox.css">
+    <link rel="stylesheet" href="${ctx}/csscompose.css">
 
     <title>73-Mail - Boîte de réception</title>
 </head>

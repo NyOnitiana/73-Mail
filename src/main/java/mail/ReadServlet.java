@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-@WebServlet("/read")
+@WebServlet("/conversation")
 public class ReadServlet extends HttpServlet 
 {
 
@@ -34,7 +34,7 @@ public class ReadServlet extends HttpServlet
 		
 		try
 		{
-			num = Integer.parseInt(req.getParameter("num"));			
+			num = Integer.parseInt(req.getParameter("id"));			
 		}
 		catch(NumberFormatException e)
 		{
