@@ -1,0 +1,85 @@
+/* ========================================
+   73-MAIL - BASE STYLES
+   ======================================== */
+
+
+/* 1. CSS VARIABLES */
+
+:root {
+
+    /* Primary colors */
+    --color-primary: #F5C518;
+    --color-primary-hover: #E5B000;
+
+    /* Backgrounds */
+    --color-background: #F7F7F7;
+    --color-surface: #FFFFFF;
+
+    /* Text */
+    --color-text: #202124;
+    --color-text-secondary: #777777;
+
+    /* Borders */
+    --color-border: #E5E5E5;
+
+    /* Additional yellow shades */
+    --color-primary-light: #FFF3C4;
+
+    /* Dimensions */
+    --header-height: 80px;
+    --sidebar-width: 245px;
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+
+    /* Border radius */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+
+}
+
+
+/* 2. RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* 3. GLOBAL STYLES */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-size: 14px;
+}
+
+
+/* 4. COMMON ELEMENTS */
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}

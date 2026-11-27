@@ -1,0 +1,99 @@
+/* Pages de connexion et d'inscription - utilise les variables de base.css */
+
+body.auth {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-md);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 380px;
+    padding: var(--space-xl);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h1 {
+    font-size: 24px;
+    margin-bottom: var(--space-xs);
+}
+
+.auth-sub {
+    margin-bottom: var(--space-lg);
+    color: var(--color-text-secondary);
+}
+
+.auth-card label {
+    display: block;
+    margin: var(--space-md) 0 6px;
+    font-weight: bold;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 10px 12px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.auth-card input:focus {
+    outline: 2px solid var(--color-primary);
+    border-color: transparent;
+}
+
+.auth-hint {
+    margin-top: var(--space-xs);
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.btn-primary {
+    width: 100%;
+    margin-top: var(--space-lg);
+    padding: 11px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    background: var(--color-primary);
+    font-weight: bold;
+}
+
+.btn-primary:hover {
+    background: var(--color-primary-hover);
+}
+
+.auth-error,
+.auth-ok {
+    margin-bottom: var(--space-sm);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+}
+
+.auth-error {
+    color: #B91C1C;
+    background: #FEE2E2;
+}
+
+.auth-ok {
+    color: #166534;
+    background: #DCFCE7;
+}
+
+.auth-link {
+    margin-top: var(--space-md);
+    text-align: center;
+    color: var(--color-text-secondary);
+}
+
+.auth-link a {
+    color: var(--color-text);
+    font-weight: bold;
+    text-decoration: underline;
+}
