@@ -1,0 +1,159 @@
+/* ============================= */
+/*            SIDEBAR            */
+/* ============================= */
+
+.sidebar {
+    width: 76px;
+    min-width: 76px;
+    height: calc(100vh - var(--header-height));
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 24px 12px;
+
+    background-color: var(--color-background);
+    border-right: 1px solid var(--color-border);
+
+    overflow-x: hidden;
+
+    transition: width 0.25s ease;
+}
+
+/* Déploiement au survol */
+.sidebar:hover {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+}
+
+/* ============================= */
+/*         BOUTON COMPOSE        */
+/* ============================= */
+
+.compose-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    width: 44px;
+    min-height: 44px;
+
+    margin: 0 auto 24px;
+    padding: 12px 0;
+
+    background-color: var(--color-primary);
+    color: var(--color-text);
+
+    border: none;
+    border-radius: var(--radius-md);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    transition:
+        width 0.25s ease,
+        background-color 0.2s ease;
+}
+
+.compose-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+/* Bouton Compose déployé */
+.sidebar:hover .compose-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 12px;
+}
+
+/* ============================= */
+/*          NAVIGATION           */
+/* ============================= */
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    width: 100%;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    width: 44px;
+    min-height: 44px;
+
+    margin: 0 auto;
+    padding: 12px 0;
+
+    color: var(--color-text);
+    background-color: transparent;
+
+    border-radius: var(--radius-md);
+
+    font-size: 14px;
+    font-weight: 500;
+
+    white-space: nowrap;
+
+    transition:
+        width 0.25s ease,
+        background-color 0.2s ease;
+}
+
+/* Navigation déployée */
+.sidebar:hover .nav-link {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 12px;
+}
+
+/* ============================= */
+/*            ICONES             */
+/* ============================= */
+
+.nav-link img,
+.compose-btn img {
+    width: 19px;
+    height: 19px;
+
+    flex-shrink: 0;
+}
+
+/* ============================= */
+/*             TEXTES            */
+/* ============================= */
+
+/* Sidebar réduite : textes retirés du layout */
+.nav-link span,
+.compose-btn span {
+    display: none;
+}
+
+/* Sidebar déployée : textes visibles */
+.sidebar:hover .nav-link span,
+.sidebar:hover .compose-btn span {
+    display: inline-block;
+}
+
+/* ============================= */
+/*         ETAT ACTIF            */
+/* ============================= */
+
+.nav-link.active {
+    background-color: var(--color-primary-light);
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.nav-link:hover {
+    background-color: var(--color-primary-light);
+}
+

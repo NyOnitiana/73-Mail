@@ -1,0 +1,110 @@
+/* ========================================
+   73-MAIL - GENERAL LAYOUT
+   ======================================== */
+
+
+/* 1. APPLICATION CONTAINER */
+
+.app-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* 2. HEADER */
+
+.header {
+    height: var(--header-height);
+    flex-shrink: 0;
+}
+
+
+/* 3. BODY LAYOUT */
+
+.app-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+
+/* 4. SIDEBAR */
+
+.sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+}
+
+
+/* 5. MAIN CONTENT */
+
+.main-box {
+    flex: 1;
+    min-width: 0;
+}
+
+/* ============================= */
+/*       STRUCTURE GENERALE      */
+/* ============================= */
+
+.app-container {
+    min-height: 100vh;
+}
+
+/* ============================= */
+/*           HEADER              */
+/* ============================= */
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: var(--header-height);
+
+    z-index: 1000;
+}
+
+/* ============================= */
+/*          APP BODY             */
+/* ============================= */
+
+.app-body {
+    display: flex;
+
+    min-height: 100vh;
+
+    padding-top: var(--header-height);
+}
+
+/* ============================= */
+/*           SIDEBAR             */
+/* ============================= */
+
+.sidebar {
+    position: fixed;
+
+    top: var(--header-height);
+    left: 0;
+    bottom: 0;
+
+    width: 76px;
+    z-index: 900;
+}
+
+/* ============================= */
+/*        CONTENU PRINCIPAL      */
+/* ============================= */
+
+.main-box {
+    flex: 1;
+
+    min-width: 0;
+    height: calc(100vh - var(--header-height));
+
+    margin-left: 76px;
+
+    overflow-y: auto;
+}
