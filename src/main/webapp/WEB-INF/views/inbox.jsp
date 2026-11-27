@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="${ctx}/css/header.css">
     <link rel="stylesheet" href="${ctx}/css/sidebar.css">
     <link rel="stylesheet" href="${ctx}/css/inbox.css">
-    <link rel="stylesheet" href="${ctx}/csscompose.css">
+    <link rel="stylesheet" href="${ctx}/css/compose.css">
 
     <title>73-Mail - Boîte de réception</title>
 </head>
