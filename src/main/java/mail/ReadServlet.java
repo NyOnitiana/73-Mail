@@ -1,6 +1,7 @@
 package mail;
 
 import java.io.IOException;
+import java.util.List;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.Store;
@@ -21,7 +22,6 @@ public class ReadServlet extends HttpServlet
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException
 	{
 		int num;
-		String texte;
 		HttpSession session = req.getSession(false);
 		if(session == null || session.getAttribute("user") == null)
 		{
@@ -46,9 +46,15 @@ public class ReadServlet extends HttpServlet
 		try
 		{
 			Store store = MailService.connecter(user, pass);
-			texte = MailService.lireMail(store, num);
+			MailMessage msg = MailService.lireMessage(store, num);
 			store.close();
-			resp.getWriter().println(texte);
+			
+			req.setAttribute("conversation", new MailResume(num, msg.getSenderName(), msg.getSubject(), "", msg.getDateLabel(), true, false));
+			req.setAttribute("messages", List.of(msg));
+			req.setAttribute("messageCount", 1);
+			req.setAttribute("replyRecipientName", msg.getSenderName());
+			req.setAttribute("replyRecipientEmail", msg.getSenderEmail());
+			req.getRequestDispatcher("WEB-INF/views/conversation.jsp").forward(req, resp);
 		}
 		catch (MessagingException e)
 		{

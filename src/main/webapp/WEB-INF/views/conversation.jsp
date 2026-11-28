@@ -12,13 +12,13 @@
 
 			<title>Conversation - 73-Mail</title>
 
-			<link rel="stylesheet" href="${ctx}/cssfile/base.css">
-			<link rel="stylesheet" href="${ctx}/cssfile/layout.css">
-			<link rel="stylesheet" href="${ctx}/cssfile/header.css">
-			<link rel="stylesheet" href="${ctx}/cssfile/sidebar.css">
-			<link rel="stylesheet" href="${ctx}/cssfile/conversation.css">
-			<link rel="stylesheet" href="${ctx}/cssfile/compose.css">
-			<link rel="stylesheet" href="${ctx}/cssfile/responsive.css">
+			<link rel="stylesheet" href="${ctx}/css/base.css">
+			<link rel="stylesheet" href="${ctx}/css/layout.css">
+			<link rel="stylesheet" href="${ctx}/css/header.css">
+			<link rel="stylesheet" href="${ctx}/css/sidebar.css">
+			<link rel="stylesheet" href="${ctx}/css/conversation.css">
+			<link rel="stylesheet" href="${ctx}/css/compose.css">
+			<link rel="stylesheet" href="${ctx}/css/responsive.css">
 		</head>
 
 		<body>

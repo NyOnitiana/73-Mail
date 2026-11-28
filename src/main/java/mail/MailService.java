@@ -3,12 +3,14 @@ package mail;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
 
 import jakarta.mail.Address;
 import jakarta.mail.BodyPart;
+import jakarta.mail.Flags;
 import jakarta.mail.Folder;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
@@ -22,7 +24,7 @@ import jakarta.mail.internet.MimeMessage;
 
 public class MailService
 {
-	// ---------- connexion à Dovecot (IMAP) ----------
+	//connexion à Dovecot (IMAP)
 	public static Store connecter(String utilisateur, String motDePasse) throws MessagingException
 	{
 		Properties props = new Properties();
@@ -38,7 +40,7 @@ public class MailService
 		return store;
 	}
 
-	// ---------- liste des mails de la boîte de réception ----------
+	//liste des mails de la boîte de réception
 	public static List<MailResume> listerMails(Store store) throws MessagingException
 	{
 		List<MailResume> mailList = new ArrayList<MailResume>();
@@ -108,7 +110,7 @@ public class MailService
 				}
 
 				// preview vide, tous "lus", aucun favori (pour l'instant)
-				mailList.add(new MailResume(num, from, subject, "", date, true, false));
+				mailList.add(new MailResume(num, from, subject, "", date, m.isSet(Flags.Flag.SEEN), m.isSet(Flags.Flag.FLAGGED)));
 			}
 		}
 		finally
@@ -118,26 +120,70 @@ public class MailService
 
 		return mailList;
 	}
-
-	// ---------- lecture du texte d'un mail ----------
-	public static String lireMail(Store store, int num) throws MessagingException, IOException
+	
+	public static MailMessage lireMessage(Store store, int num) throws MessagingException, IOException
 	{
+		String contenu, sujet, nom, adresse, dateLabel, dateISO, apercu;
+		nom = "inconnu";
+		adresse = "";
+		dateLabel = "";
+		dateISO = "";
 		Folder dossier = store.getFolder("INBOX");
-		dossier.open(Folder.READ_ONLY);
-
-		String texte;
+		dossier.open(Folder.READ_WRITE);
+		
 		try
 		{
 			Message m = dossier.getMessage(num);
-			texte = extraireTexte(m);
+			contenu = MailService.extraireTexte(m);
+			sujet = m.getSubject();
+			if(sujet == null || sujet.isEmpty())
+			{
+				sujet = "(sans sujet)";
+			}
+			
+			Address[] auteurs = m.getFrom();
+			if(auteurs != null && auteurs.length > 0 && auteurs[0] instanceof InternetAddress)
+			{
+				InternetAddress ia = (InternetAddress) auteurs[0];
+				if(ia.getAddress() != null)
+				{
+					adresse = ia.getAddress();
+				}
+				nom = ia.getPersonal();
+				if(nom == null || nom.isEmpty())
+				{
+					if(adresse.contains("@"))
+					{
+						nom = adresse.substring(0, adresse.indexOf('@'));
+					}
+					else
+					{
+						nom = adresse;
+					}
+				}
+			}
+			
+			Date envoi = m.getSentDate();
+			if(envoi != null)
+			{
+				dateLabel = new SimpleDateFormat("d MMM yyyy HH:mm", Locale.FRENCH).format(envoi);
+				dateISO = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX").format(envoi);
+			}
+			
+			apercu = contenu.replace("\r", " ").replace("\n", " ");		
+			if(apercu.length() > 100)
+			{
+				apercu = apercu.substring(0, 100);
+			}
+			
+			return new MailMessage(num, sujet, nom, adresse, dateLabel, dateISO, apercu, contenu);
 		}
 		finally
 		{
 			dossier.close();
 		}
-		return texte;
 	}
-
+	
 	// cherche le premier texte lisible, y compris dans les mails à plusieurs parties
 	static String extraireTexte(Part p) throws MessagingException, IOException
 	{
@@ -161,7 +207,7 @@ public class MailService
 		return "";
 	}
 
-	// ---------- envoi d'un mail (SMTP, Postfix) ----------
+	//envoi d'un mail (SMTP, Postfix)
 	public static void envoyer(String from, String to, String sujet, String corps) throws MessagingException
 	{
 		Properties props = new Properties();
