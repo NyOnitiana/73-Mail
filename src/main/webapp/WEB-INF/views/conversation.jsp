@@ -1,486 +1,653 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-	<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+    <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
-		<c:set var="ctx" value="${pageContext.request.contextPath}" />
+        <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
-		<!DOCTYPE html>
-		<html lang="fr">
+        <!DOCTYPE html>
+        <html lang="fr">
 
-		<head>
-			<meta charset="UTF-8">
-			<meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-			<title>Conversation - 73-Mail</title>
+            <title>Conversation - 73-Mail</title>
 
-			<link rel="stylesheet" href="${ctx}/css/base.css">
-			<link rel="stylesheet" href="${ctx}/css/layout.css">
-			<link rel="stylesheet" href="${ctx}/css/header.css">
-			<link rel="stylesheet" href="${ctx}/css/sidebar.css">
-			<link rel="stylesheet" href="${ctx}/css/conversation.css">
-			<link rel="stylesheet" href="${ctx}/css/compose.css">
-			<link rel="stylesheet" href="${ctx}/css/responsive.css">
-		</head>
+            <link rel="stylesheet" href="${ctx}/css/base.css">
+            <link rel="stylesheet" href="${ctx}/css/layout.css">
+            <link rel="stylesheet" href="${ctx}/css/header.css">
+            <link rel="stylesheet" href="${ctx}/css/sidebar.css">
+            <link rel="stylesheet" href="${ctx}/css/conversation.css">
+            <link rel="stylesheet" href="${ctx}/css/compose.css">
+            <link rel="stylesheet" href="${ctx}/css/responsive.css">
+        </head>
 
-		<body>
+        <body>
 
-			<div class="app-container">
+            <div class="app-container">
 
-				<!-- ================= HEADER ================= -->
+                <!-- ================= HEADER ================= -->
 
-				<header class="header">
+                <header class="header">
 
-					<div class="head-left">
+                    <div class="head-left">
 
-						<button class="burger-menu" type="button" aria-label="Afficher ou masquer le menu latéral"
-							id="sidebar-toggle">
+                        <button class="burger-menu" type="button" aria-label="Afficher ou masquer le menu latéral"
+                            id="sidebar-toggle">
 
-							<img src="${ctx}/imagefile/iconfile/menu.svg" alt="">
+                            <img src="${ctx}/imagefile/iconfile/menu.svg" alt="">
 
-						</button>
+                        </button>
 
-						<img src="${ctx}/imagefile/logo.svg" alt="Logo 73-Mail">
+                        <img src="${ctx}/imagefile/logo.svg" alt="Logo 73-Mail">
 
-						<span class="site-name">73-Mail</span>
+                        <span class="site-name">73-Mail</span>
 
-					</div>
+                    </div>
 
 
-					<div class="head-center">
+                    <div class="head-center">
 
-						<form action="${ctx}/inbox" method="get" role="search">
+                        <form action="${ctx}/inbox" method="get" role="search">
 
-							<input type="search" name="q" placeholder="Rechercher des e-mails..."
-								aria-label="Rechercher des e-mails">
+                            <input type="search" name="q" placeholder="Rechercher des e-mails..."
+                                aria-label="Rechercher des e-mails">
 
-						</form>
+                        </form>
 
-					</div>
+                    </div>
 
 
-					<div class="head-right">
+                    <div class="head-right">
 
-						<button class="parameter" type="button" aria-label="Paramètres">
+                        <div class="settings">
 
-							<img src="${ctx}/imagefile/iconfile/settings.svg" alt="">
+                            <button class="parameter" type="button" id="settings-button" aria-label="Paramètres"
+                                aria-expanded="false" aria-controls="settings-panel">
 
-						</button>
+                                <img src="${ctx}/imagefile/iconfile/settings.svg" alt="">
 
+                            </button>
 
-						<div class="profil">
+                            <!-- FENÊTRE PARAMÈTRES -->
 
-							<button class="butt-profil-img" type="button" aria-label="Menu du profil" id="profil-button"
-								aria-haspopup="true" aria-expanded="false">
+                            <!-- ========================================
+                                         OPTIONS PRINCIPALES
+                            ======================================== -->
 
-								<img src="${ctx}/imagefile/iconfile/user-round.svg" alt="">
+                            <div class="settings-options" id="settings-options">
 
-							</button>
+                                <button type="button" class="settings-option" data-settings-view="email">
 
+                                    <img src="${ctx}/imagefile/iconfile/mail.svg" alt="">
 
-							<div class="menu-profil" id="profil-menu-drop">
+                                    <span>Modifier l'adresse e-mail</span>
 
-								<a href="${ctx}/profile">
+                                    <span class="settings-arrow">›</span>
 
-									<img src="${ctx}/imagefile/iconfile/user-pen.svg" alt="">
+                                </button>
 
-									Profil
+                                <button type="button" class="settings-option" data-settings-view="password">
 
-								</a>
+                                    <img src="${ctx}/imagefile/iconfile/lock.svg" alt="">
 
+                                    <span>Modifier le mot de passe</span>
 
-								<a href="${ctx}/logout">
+                                    <span class="settings-arrow">›</span>
 
-									<img src="${ctx}/imagefile/iconfile/log-out.svg" alt="">
+                                </button>
 
-									Déconnexion
+                            </div>
 
-								</a>
 
-							</div>
+                            <!-- ========================================
+                                    MODIFICATION DE L'EMAIL
+                                ======================================== -->
 
-						</div>
+                            <div class="settings-view" id="email-settings" hidden>
 
-					</div>
+                                <button type="button" class="settings-back" data-settings-back>
+                                    ← Retour
+                                </button>
 
-				</header>
+                                <h3>Modifier l'adresse e-mail</h3>
 
+                                <form id="change-email-form">
 
-				<!-- ================= APP BODY ================= -->
+                                    <div class="settings-field">
 
-				<div class="app-body">
+                                        <label for="current-email">Adresse actuelle</label>
 
-					<!-- ================= SIDEBAR ================= -->
+                                        <input type="email" id="current-email" value="${sessionScope.user}@73mail.mg"
+                                            readonly>
 
-					<aside class="sidebar" id="sidebar">
+                                    </div>
 
-						<button type="button" class="compose-btn" id="open-compose-btn">
+                                    <div class="settings-field">
 
-							<img src="${ctx}/imagefile/iconfile/square-pen.svg" alt="">
+                                        <label for="new-email">Nouvelle adresse e-mail</label>
 
-							<span>Rédiger</span>
+                                        <input type="email" id="new-email" name="newEmail"
+                                            placeholder="Nouvelle adresse" required>
 
-						</button>
+                                    </div>
 
+                                    <div class="settings-field">
 
-						<nav class="sidebar-nav" aria-label="Dossiers">
+                                        <label for="confirm-email">Confirmer la nouvelle adresse</label>
 
-							<a href="${ctx}/inbox" class="nav-link active" aria-current="page">
+                                        <input type="email" id="confirm-email" name="confirmEmail"
+                                            placeholder="Confirmer l'adresse" required>
 
-								<img src="${ctx}/imagefile/iconfile/inbox.svg" alt="">
+                                    </div>
 
-								<span>Boîte de réception</span>
+                                    <p id="email-settings-status" role="status"></p>
 
-							</a>
+                                    <button type="button" id="save-email-btn" class="settings-save-btn">
+                                        Enregistrer
+                                    </button>
 
+                                </form>
 
-							<a href="${ctx}/sent" class="nav-link">
+                            </div>
 
-								<img src="${ctx}/imagefile/iconfile/send.svg" alt="">
 
-								<span>Envoyés</span>
+                            <!-- ========================================
+                                     MODIFICATION DU MOT DE PASSE
+                            ======================================== -->
 
-							</a>
+                            <div class="settings-view" id="password-settings" hidden>
 
+                                <button type="button" class="settings-back" data-settings-back>
+                                    ← Retour
+                                </button>
 
-							<a href="${ctx}/starred" class="nav-link">
+                                <h3>Modifier le mot de passe</h3>
 
-								<img src="${ctx}/imagefile/iconfile/star.svg" alt="">
+                                <form id="change-password-form">
 
-								<span>Favoris</span>
+                                    <div class="settings-field">
 
-							</a>
+                                        <label for="current-password">Mot de passe actuel</label>
 
+                                        <input type="password" id="current-password" name="currentPassword"
+                                            placeholder="Mot de passe actuel" autocomplete="current-password" required>
 
-							<a href="${ctx}/trash" class="nav-link">
+                                    </div>
 
-								<img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
+                                    <div class="settings-field">
 
-								<span>Corbeille</span>
+                                        <label for="new-password">Nouveau mot de passe</label>
 
-							</a>
+                                        <input type="password" id="new-password" name="newPassword"
+                                            placeholder="Nouveau mot de passe" autocomplete="new-password" required>
 
-						</nav>
+                                    </div>
 
-					</aside>
+                                    <div class="settings-field">
 
-					<!-- ================= MAIN CONTENT ================= -->
+                                        <label for="confirm-password">Confirmer le mot de passe</label>
 
-					<div class="main-box" data-conversation-id="${conversation.id}"
+                                        <input type="password" id="confirm-password" name="confirmPassword"
+                                            placeholder="Confirmer le mot de passe" autocomplete="new-password"
+                                            required>
+
+                                    </div>
+
+                                    <p id="password-settings-status" role="status"></p>
+
+                                    <button type="button" id="save-password-btn" class="settings-save-btn">
+                                        Enregistrer
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="profil">
+
+                            <button class="butt-profil-img" type="button" aria-label="Menu du compte" id="profil-button"
+                                aria-haspopup="true" aria-expanded="false" aria-controls="profil-menu-drop">
+
+                                <img src="${ctx}/imagefile/iconfile/user-round.svg" alt="">
+
+                            </button>
+
+                            <div class="menu-profil" id="profil-menu-drop" hidden>
+
+                                <!-- COMPTE ACTUEL -->
+
+                                <div class="profile-menu-header">
+
+                                    <button type="button" class="profile-menu-close" id="close-profile-menu"
+                                        aria-label="Fermer">
+                                        &times;
+                                    </button>
+
+                                    <div class="profile-account">
+
+                                        <div class="profile-avatar">
+                                            <span class="profile-avatar-initial" id="profile-avatar-initial"></span>
+                                        </div>
+
+                                        <div class="profile-account-info">
+
+                                            <strong>
+                                                <c:out value="${sessionScope.user}" />
+                                            </strong>
+
+                                            <span>
+                                                <c:out value="${sessionScope.user}" />@73mail.mg
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- ACTIONS DU COMPTE -->
+
+                                <div class="profile-menu-actions">
+
+                                    <a href="${ctx}/logout" class="profile-menu-item">
+
+                                        <img src="${ctx}/imagefile/iconfile/log-out.svg" alt="">
+
+                                        <span>Déconnexion</span>
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </header>
+
+                <!-- ================= APP BODY ================= -->
+
+                <div class="app-body">
+
+                    <!-- ================= SIDEBAR ================= -->
+
+                    <aside class="sidebar" id="sidebar">
+
+                        <button type="button" class="compose-btn" id="open-compose-btn">
+
+                            <img src="${ctx}/imagefile/iconfile/square-pen.svg" alt="">
+
+                            <span>Rédiger</span>
+
+                        </button>
+
+
+                        <nav class="sidebar-nav" aria-label="Dossiers">
+
+                            <a href="${ctx}/inbox" class="nav-link active" aria-current="page">
+
+                                <img src="${ctx}/imagefile/iconfile/inbox.svg" alt="">
+
+                                <span>Boîte de réception</span>
+
+                            </a>
+
+
+                            <a href="${ctx}/sent" class="nav-link">
+
+                                <img src="${ctx}/imagefile/iconfile/send.svg" alt="">
+
+                                <span>Envoyés</span>
+
+                            </a>
+
+
+                            <a href="${ctx}/starred" class="nav-link">
+
+                                <img src="${ctx}/imagefile/iconfile/star.svg" alt="">
+
+                                <span>Favoris</span>
+
+                            </a>
+
+
+                            <a href="${ctx}/trash" class="nav-link">
+
+                                <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
+
+                                <span>Corbeille</span>
+
+                            </a>
+
+                        </nav>
+
+                    </aside>
+
+                    <!-- ================= MAIN CONTENT ================= -->
+
+                    <div class="main-box" data-conversation-id="${conversation.id}"
                         data-current-user="<c:out value='${sessionScope.user}'/>">
-						<!-- ===== TOOLBAR ===== -->
+                        <!-- ===== TOOLBAR ===== -->
 
-						<div class="conversation-toolbar">
+                        <div class="conversation-toolbar">
 
-							<!-- Retour à la boîte de réception -->
-							<button type="button" class="back-btn" id="conversation-back-btn"
-								aria-label="Retour à la boîte de réception">
+                            <!-- Retour à la boîte de réception -->
+                            <button type="button" class="back-btn" id="conversation-back-btn"
+                                aria-label="Retour à la boîte de réception">
 
-								<img src="${ctx}/imagefile/iconfile/arrow-left.svg" alt="">
+                                <img src="${ctx}/imagefile/iconfile/arrow-left.svg" alt="">
 
-							</button>
+                            </button>
 
 
-							<div class="toolbar-actions">
+                            <div class="toolbar-actions">
 
-								<!-- Marquer comme non lu -->
-								<button type="button" id="conversation-read-btn" aria-label="Marquer comme non lu">
+                                <!-- Marquer comme non lu -->
+                                <button type="button" id="conversation-read-btn" aria-label="Marquer comme non lu">
 
-									<img src="${ctx}/imagefile/iconfile/mail-dot.svg" alt="">
+                                    <img src="${ctx}/imagefile/iconfile/mail-dot.svg" alt="">
 
-								</button>
+                                </button>
 
 
-								<!-- Supprimer -->
-								<button type="button" id="conversation-delete-btn"
-									aria-label="Supprimer la conversation">
+                                <!-- Supprimer -->
+                                <button type="button" id="conversation-delete-btn"
+                                    aria-label="Supprimer la conversation">
 
-									<img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
+                                    <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
 
-								</button>
+                                </button>
 
-							</div>
+                            </div>
 
-						</div>
+                        </div>
 
 
-						<!-- ===== TITRE DE LA CONVERSATION ===== -->
+                        <!-- ===== TITRE DE LA CONVERSATION ===== -->
 
-						<div class="conversation-heading">
+                        <div class="conversation-heading">
 
-							<h1>
-								<c:out value="${conversation.subject}" />
-							</h1>
+                            <h1>
+                                <c:out value="${conversation.subject}" />
+                            </h1>
 
-							<span>
-								<c:out value="${messageCount}" /> messages dans cette conversation
-							</span>
+                            <span>
+                                <c:out value="${messageCount}" /> messages dans cette conversation
+                            </span>
 
-						</div>
+                        </div>
 
-						<!-- ===== LISTE DES MESSAGES ===== -->
+                        <!-- ===== LISTE DES MESSAGES ===== -->
 
-						<div class="messages-container">
+                        <div class="messages-container">
 
-							<c:forEach var="message" items="${messages}" varStatus="status">
+                            <c:forEach var="message" items="${messages}" varStatus="status">
 
-								<article class="message-item ${status.last ? 'message-expanded' : 'message-collapsed'}"
-									data-message-id="${message.id}" aria-expanded="${status.last}">
+                                <article class="message-item ${status.last ? 'message-expanded' : 'message-collapsed'}"
+                                    data-message-id="${message.id}" aria-expanded="${status.last}">
 
-									<!-- ===== MESSAGE HEADER ===== -->
+                                    <!-- ===== MESSAGE HEADER ===== -->
 
-									<div class="message-header">
+                                    <div class="message-header">
 
-										<div class="sender-info">
+                                        <div class="sender-info">
 
-											<div class="sender-avatar">
-												<c:out value="${message.senderInitial}" />
-											</div>
+                                            <div class="sender-avatar">
+                                                <c:out value="${message.senderInitial}" />
+                                            </div>
 
-											<div class="sender-details">
+                                            <div class="sender-details">
 
-												<strong>
-													<c:out value="${message.senderName}" />
-												</strong>
+                                                <strong>
+                                                    <c:out value="${message.senderName}" />
+                                                </strong>
 
-												<span>
-													<c:out value="${message.senderEmail}" />
-												</span>
+                                                <span>
+                                                    <c:out value="${message.senderEmail}" />
+                                                </span>
 
-											</div>
+                                            </div>
 
-										</div>
+                                        </div>
 
 
-										<div class="message-meta">
+                                        <div class="message-meta">
 
-											<time datetime="${message.dateISO}">
-												<c:out value="${message.dateLabel}" />
-											</time>
+                                            <time datetime="${message.dateISO}">
+                                                <c:out value="${message.dateLabel}" />
+                                            </time>
 
 
-											<div class="message-actions">
+                                            <div class="message-actions">
 
-												<!-- Ajouter aux favoris -->
+                                                <!-- Ajouter aux favoris -->
 
-												<button type="button" class="message-star-btn"
-													aria-label="Ajouter aux favoris" aria-pressed="false">
+                                                <button type="button" class="message-star-btn"
+                                                    aria-label="Ajouter aux favoris" aria-pressed="false">
 
-													<img src="${ctx}/imagefile/iconfile/star.svg" alt="">
+                                                    <img src="${ctx}/imagefile/iconfile/star.svg" alt="">
 
-												</button>
+                                                </button>
 
 
-												<!-- Supprimer le message -->
+                                                <!-- Supprimer le message -->
 
-												<button type="button" class="message-delete-btn"
-													aria-label="Supprimer ce message">
+                                                <button type="button" class="message-delete-btn"
+                                                    aria-label="Supprimer ce message">
 
-													<img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
+                                                    <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
 
-												</button>
+                                                </button>
 
-											</div>
+                                            </div>
 
-										</div>
+                                        </div>
 
-									</div>
+                                    </div>
 
 
-									<!-- ===== APERÇU DU MESSAGE ===== -->
+                                    <!-- ===== APERÇU DU MESSAGE ===== -->
 
-									<div class="message-preview">
+                                    <div class="message-preview">
 
-										<c:out value="${message.preview}" />
+                                        <c:out value="${message.preview}" />
 
-									</div>
+                                    </div>
 
 
-									<!-- ===== CONTENU COMPLET ===== -->
+                                    <!-- ===== CONTENU COMPLET ===== -->
 
-									<div class="message-content">
+                                    <div class="message-content">
 
-										<p>
-											<c:out value="${message.content}" />
-										</p>
+                                        <p>
+                                            <c:out value="${message.content}" />
+                                        </p>
 
-									</div>
+                                    </div>
 
-								</article>
+                                </article>
 
-							</c:forEach>
+                            </c:forEach>
 
 
-							<!-- ===== AUCUN MESSAGE ===== -->
+                            <!-- ===== AUCUN MESSAGE ===== -->
 
-							<c:if test="${empty messages}">
+                            <c:if test="${empty messages}">
 
-								<div class="empty-state">
+                                <div class="empty-state">
 
-									<p>Aucun message dans cette conversation.</p>
+                                    <p>Aucun message dans cette conversation.</p>
 
-								</div>
+                                </div>
 
-							</c:if>
+                            </c:if>
 
-						</div>
+                        </div>
 
-						<!-- ================= REPLY SECTION ================= -->
+                        <!-- ================= REPLY SECTION ================= -->
 
-						<div class="reply-section" id="reply-section">
+                        <div class="reply-section" id="reply-section">
 
-							<!-- ===== BOUTON RÉPONDRE ===== -->
+                            <!-- ===== BOUTON RÉPONDRE ===== -->
 
-							<button type="button" id="show-reply-btn" class="show-reply-btn" aria-expanded="false">
+                            <button type="button" id="show-reply-btn" class="show-reply-btn" aria-expanded="false">
 
-								<img src="${ctx}/imagefile/iconfile/reply.svg" alt="">
+                                <img src="${ctx}/imagefile/iconfile/reply.svg" alt="">
 
-								<span>Répondre</span>
+                                <span>Répondre</span>
 
-							</button>
+                            </button>
 
 
-							<!-- ===== ZONE DE RÉDACTION ===== -->
+                            <!-- ===== ZONE DE RÉDACTION ===== -->
 
-							<div class="reply-container" id="reply-container" hidden>
+                            <div class="reply-container" id="reply-container" hidden>
 
-								<div class="reply-header">
+                                <div class="reply-header">
 
-									<img src="${ctx}/imagefile/iconfile/reply.svg" alt="">
+                                    <img src="${ctx}/imagefile/iconfile/reply.svg" alt="">
 
-									<strong>
-										<c:out value="${replyRecipientName}" />
-									</strong>
+                                    <strong>
+                                        <c:out value="${replyRecipientName}" />
+                                    </strong>
 
-									<span class="reply-email">
-										&lt;
-										<c:out value="${replyRecipientEmail}" />&gt;
-									</span>
+                                    <span class="reply-email">
+                                        &lt;
+                                        <c:out value="${replyRecipientEmail}" />&gt;
+                                    </span>
 
-								</div>
+                                </div>
 
 
-								<textarea id="reply-content" name="body" placeholder="Écrire votre réponse..." rows="5" required></textarea>
+                                <textarea id="reply-content" name="body" placeholder="Écrire votre réponse..." rows="5"
+                                    required></textarea>
 
 
-								<div class="reply-actions">
+                                <div class="reply-actions">
 
-									<button type="button" id="send-reply-btn" class="send-reply-btn">
+                                    <button type="button" id="send-reply-btn" class="send-reply-btn">
 
-										<span>Envoyer</span>
+                                        <span>Envoyer</span>
 
-										<img src="${ctx}/imagefile/iconfile/send.svg" alt="">
+                                        <img src="${ctx}/imagefile/iconfile/send.svg" alt="">
 
-									</button>
+                                    </button>
 
-								</div>
+                                </div>
 
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<!-- ================= COMPOSE WINDOW ================= -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ================= COMPOSE WINDOW ================= -->
 
-			<div class="compose-window" id="compose-window" hidden>
+            <div class="compose-window" id="compose-window" hidden>
 
-				<form id="compose-form" action="${ctx}/send" method="post" enctype="multipart/form-data" novalidate>
+                <form id="compose-form" action="${ctx}/send" method="post" enctype="multipart/form-data" novalidate>
 
-					<!-- ===== HEADER ===== -->
+                    <!-- ===== HEADER ===== -->
 
-					<div class="compose-header">
+                    <div class="compose-header">
 
-						<h2>Nouveau message</h2>
+                        <h2>Nouveau message</h2>
 
-						<button type="button" id="close-compose-btn" aria-label="Fermer">
+                        <button type="button" id="close-compose-btn" aria-label="Fermer">
 
-							<img src="${ctx}/imagefile/iconfile/x.svg" alt="">
+                            <img src="${ctx}/imagefile/iconfile/x.svg" alt="">
 
-						</button>
+                        </button>
 
-					</div>
+                    </div>
 
 
-					<!-- ===== DESTINATAIRE ===== -->
+                    <!-- ===== DESTINATAIRE ===== -->
 
-					<div class="compose-recipient">
+                    <div class="compose-recipient">
 
-						<div class="recipient-label" id="recipient-label">
-							Destinataire
-						</div>
+                        <div class="recipient-label" id="recipient-label">
+                            Destinataire
+                        </div>
 
-						<div class="recipient-input" id="recipient-input" hidden>
+                        <div class="recipient-input" id="recipient-input" hidden>
 
-							<label for="recipient-email">À :</label>
+                            <label for="recipient-email">À :</label>
 
-							<input type="email" id="recipient-email" name="to" placeholder="Adresse e-mail">
+                            <input type="email" id="recipient-email" name="to" placeholder="Adresse e-mail">
 
-						</div>
+                        </div>
 
-					</div>
+                    </div>
 
 
-					<!-- ===== OBJET ===== -->
+                    <!-- ===== OBJET ===== -->
 
-					<div class="compose-subject">
+                    <div class="compose-subject">
 
-						<input type="text" id="compose-subject" name="subject" placeholder="Objet" aria-label="Objet">
+                        <input type="text" id="compose-subject" name="subject" placeholder="Objet" aria-label="Objet">
 
-					</div>
+                    </div>
 
 
-					<!-- ===== CONTENU ===== -->
+                    <!-- ===== CONTENU ===== -->
 
-					<div class="compose-body">
+                    <div class="compose-body">
 
-						<textarea id="compose-message" name="body" placeholder="Écrire votre message..."
-							aria-label="Message"></textarea>
+                        <textarea id="compose-message" name="body" placeholder="Écrire votre message..."
+                            aria-label="Message"></textarea>
 
-					</div>
+                    </div>
 
 
-					<p id="compose-status" class="compose-status" role="status" aria-live="polite"></p>
+                    <p id="compose-status" class="compose-status" role="status" aria-live="polite"></p>
 
 
-					<!-- ===== FOOTER ===== -->
+                    <!-- ===== FOOTER ===== -->
 
-					<div class="compose-footer">
+                    <div class="compose-footer">
 
-						<div class="compose-footer-left">
+                        <div class="compose-footer-left">
 
-							<button type="submit" id="send-compose-btn">
-								Envoyer
-							</button>
+                            <button type="submit" id="send-compose-btn">
+                                Envoyer
+                            </button>
 
-							<button type="button" id="attach-file-btn" aria-label="Joindre un fichier">
+                            <button type="button" id="attach-file-btn" aria-label="Joindre un fichier">
 
-								<img src="${ctx}/imagefile/iconfile/paperclip.svg" alt="">
+                                <img src="${ctx}/imagefile/iconfile/paperclip.svg" alt="">
 
-							</button>
+                            </button>
 
-							<input type="file" id="compose-file" name="attachment" hidden>
+                            <input type="file" id="compose-file" name="attachment" hidden>
 
-							<span id="file-name"></span>
+                            <span id="file-name"></span>
 
-						</div>
+                        </div>
 
 
-						<button type="button" id="delete-compose-btn" aria-label="Supprimer le brouillon">
+                        <button type="button" id="delete-compose-btn" aria-label="Supprimer le brouillon">
 
-							<img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
+                            <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
 
-						</button>
+                        </button>
 
-					</div>
+                    </div>
 
-				</form>
+                </form>
 
-			</div>
-			<script>
-				window.APP = { ctx: "${ctx}" };
-			</script>
+            </div>
+            <script>
+                window.APP = { ctx: "${ctx}" };
+            </script>
 
-			<script src="${ctx}/jsfile/conversation.js" defer></script>
-			<script src="${ctx}/jsfile/compose.js" defer></script>
-			<script src="${ctx}/jsfile/layout.js" defer></script>
-		</body>
+            <script src="${ctx}/jsfile/conversation.js" defer></script>
+            <script src="${ctx}/jsfile/compose.js" defer></script>
+            <script src="${ctx}/jsfile/layout.js" defer></script>
+        </body>
 
-		</html>
+        </html>
