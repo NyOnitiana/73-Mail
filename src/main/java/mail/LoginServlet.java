@@ -1,6 +1,8 @@
 package mail;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.Store;
@@ -29,26 +31,52 @@ public class LoginServlet extends HttpServlet
 		String saisie = req.getParameter("user");
 		String pass = req.getParameter("pass");
 		
-		String login = saisie;
-		int arobase = saisie.indexOf('@');
-		if(arobase > 0)
+		if(saisie == null || pass == null)
 		{
-			login = saisie.substring(0, arobase);
+			req.setAttribute("error", "Identifiant ou mot de passe incorrect");
+			req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, resp);
+			return;
+		}
+		saisie = saisie.trim();
+		
+		List<String> candidats = new ArrayList<String>();
+		candidats.add(saisie);
+		if(saisie.endsWith("@73mail.mg"))
+		{
+			candidats.add(saisie.substring(0, saisie.indexOf('@')));
+		}
+		else if(!saisie.contains("@"))
+		{
+			candidats.add(saisie + "@73mail.mg");
 		}
 		
-		try
+		String loginOk = null;
+		
+		for(String candidat : candidats)
 		{
-			Store store = MailService.connecter(login, pass);
-			store.close();
-			HttpSession session = req.getSession();
-			session.setAttribute("user", login);
-			session.setAttribute("pass", pass);
-			resp.sendRedirect("inbox");
+			try
+			{
+				Store store = MailService.connecter(candidat, pass);
+				store.close();
+				loginOk = candidat;
+				break;
+			}
+			catch(MessagingException e)
+			{
+				continue;
+			}
 		}
-	    catch (MessagingException e)
-	    {
-	    	req.setAttribute("error", "Identifiant ou mot de passe incorrect");
-	    	req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, resp);
-	    }
+		
+		if(loginOk == null)
+		{
+			req.setAttribute("error", "Identifiant ou mot de passe incorrect");
+			req.getRequestDispatcher("WEB-INF/views/login.jsp").forward(req, resp);
+			return;
+		}
+		
+		HttpSession session = req.getSession();
+		session.setAttribute("user", loginOk);
+		session.setAttribute("pass", pass);
+		resp.sendRedirect(req.getContextPath() + "/inbox");
 	}
 }

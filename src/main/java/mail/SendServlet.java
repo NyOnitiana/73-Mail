@@ -3,6 +3,8 @@ package mail;
 import java.io.IOException;
 
 import jakarta.mail.MessagingException;
+import jakarta.mail.Store;
+import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -48,18 +50,36 @@ public class SendServlet extends HttpServlet
 		}
 		
 		String user = (String) session.getAttribute("user");
-		String from = user + "@73mail.mg";
-		
+		String from = user.contains("@") ? user : user + "@73mail.mg";
+
+		MimeMessage msg;
 		try
 		{
-			MailService.envoyer(from, to, sujet, corps);
-			resp.setStatus(HttpServletResponse.SC_OK);
+		    msg = MailService.envoyer(from, to, sujet, corps);
 		}
-		
-		catch(MessagingException e)
+		catch (jakarta.mail.SendFailedException e)
 		{
-			resp.sendError(HttpServletResponse.SC_BAD_GATEWAY);
+		    resp.sendError(HttpServletResponse.SC_BAD_REQUEST);   // adresse refusée
+		    return;
 		}
+		catch (MessagingException e)
+		{
+		    resp.sendError(HttpServletResponse.SC_BAD_GATEWAY);   // Postfix en panne
+		    return;
+		}
+
+		try
+		{
+		    Store store = MailService.connecter(user, (String) session.getAttribute("pass"));
+		    MailService.sauverEnvoye(store, msg);
+		    store.close();
+		}
+		catch (MessagingException e)
+		{
+		    e.printStackTrace();
+		}
+
+		resp.setStatus(HttpServletResponse.SC_OK);
 	}
 	
 

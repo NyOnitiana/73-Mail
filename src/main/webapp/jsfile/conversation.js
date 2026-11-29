@@ -6,6 +6,20 @@
 	const messages = messagesContainer.querySelectorAll(".message-item");
 	const ctx = window.APP?.ctx || "";
 	
+	// =========================================
+	//       UTILISATEUR CONNECTÉ
+	// =========================================
+
+	const mainBox = document.querySelector(".main-box");
+
+	const currentUser = mainBox?.dataset.currentUser?.trim() || "";
+
+	const currentUserEmail = currentUser.includes("@")
+	    ? currentUser
+	    : `${currentUser}@73mail.mg`;
+
+	const currentUserName = currentUserEmail.split("@")[0];
+	
 	function asset(path) {
 	    return `${ctx}/${path}`;
 	}
@@ -248,53 +262,67 @@
 	    newMessage.setAttribute("aria-expanded", "true");
 	
 	    newMessage.innerHTML = `
-	        <div class="message-header">
-	
-	            <div class="sender-info">
-	                <div class="sender-avatar">R</div>
-	
-	                <div class="sender-details">
-	                    <strong>Romi</strong>
-	                    <span>romi@example.com</span>
-	                </div>
-	            </div>
-	
-	            <div class="message-meta">
-	
-	                <time datetime="${now.toISOString()}">
-	                    ${formattedDate}
-	                </time>
-	
-	                <div class="message-actions">
-	
-	                    <button type="button"
-	                        class="message-star-btn"
-	                        aria-label="Ajouter aux favoris"
-	                        aria-pressed="false">
-	                        <img src="${asset("imagefile/iconfile/star.svg")}" alt="">
-	                    </button>
-	
-	                    <button type="button"
-	                        class="message-delete-btn"
-	                        aria-label="Supprimer ce message">
-	                        <img src="${asset("imagefile/iconfile/trash.svg")}" alt="">
-	                    </button>
-	
-	                </div>
-	
-	            </div>
-	        </div>
-	
-	        <div class="message-preview"></div>
-	
-	        <div class="message-content">
-	            <p></p>
-	        </div>
-	    `;
+    <div class="message-header">
+
+        <div class="sender-info">
+
+            <div class="sender-avatar" data-current-avatar></div>
+
+            <div class="sender-details">
+                <strong data-current-name></strong>
+                <span data-current-email></span>
+            </div>
+
+        </div>
+
+        <div class="message-meta">
+
+            <time datetime="${now.toISOString()}">
+                ${formattedDate}
+            </time>
+
+            <div class="message-actions">
+
+                <button type="button"
+                    class="message-star-btn"
+                    aria-label="Ajouter aux favoris"
+                    aria-pressed="false">
+                    <img src="${asset("imagefile/iconfile/star.svg")}" alt="">
+                </button>
+
+                <button type="button"
+                    class="message-delete-btn"
+                    aria-label="Supprimer ce message">
+                    <img src="${asset("imagefile/iconfile/trash.svg")}" alt="">
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="message-preview"></div>
+
+    <div class="message-content">
+        <p></p>
+    </div>
+`;
 	
 	    // Insérer le contenu sans interpréter le texte comme du HTML
 	    newMessage.querySelector(".message-content p").textContent = content;
 	
+		// Afficher l'identité de l'utilisateur connecté
+
+		newMessage.querySelector("[data-current-avatar]").textContent =
+		    currentUserName.charAt(0).toUpperCase();
+
+		newMessage.querySelector("[data-current-name]").textContent =
+		    currentUserName;
+
+		newMessage.querySelector("[data-current-email]").textContent =
+		    currentUserEmail;
+			
 	    // Générer l'aperçu
 	    const preview = content.length > 110
 	        ? content.substring(0, 110) + "..."

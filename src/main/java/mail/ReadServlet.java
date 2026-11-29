@@ -22,6 +22,7 @@ public class ReadServlet extends HttpServlet
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException
 	{
 		int num;
+		String dossier;
 		HttpSession session = req.getSession(false);
 		if(session == null || session.getAttribute("user") == null)
 		{
@@ -34,7 +35,12 @@ public class ReadServlet extends HttpServlet
 		
 		try
 		{
-			num = Integer.parseInt(req.getParameter("id"));			
+			num = Integer.parseInt(req.getParameter("id"));
+			dossier = req.getParameter("folder");
+			if(!"Sent".equals(dossier))
+			{
+				dossier = "INBOX";
+			}
 		}
 		catch(NumberFormatException e)
 		{
@@ -46,7 +52,7 @@ public class ReadServlet extends HttpServlet
 		try
 		{
 			Store store = MailService.connecter(user, pass);
-			MailMessage msg = MailService.lireMessage(store, num);
+			MailMessage msg = MailService.lireMessage(store, dossier, num);
 			store.close();
 			
 			req.setAttribute("conversation", new MailResume(num, msg.getSenderName(), msg.getSubject(), "", msg.getDateLabel(), true, false));

@@ -3,6 +3,7 @@ package mail;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -121,14 +122,14 @@ public class MailService
 		return mailList;
 	}
 	
-	public static MailMessage lireMessage(Store store, int num) throws MessagingException, IOException
+	public static MailMessage lireMessage(Store store, String dossierNom, int num) throws MessagingException, IOException
 	{
 		String contenu, sujet, nom, adresse, dateLabel, dateISO, apercu;
 		nom = "inconnu";
 		adresse = "";
 		dateLabel = "";
 		dateISO = "";
-		Folder dossier = store.getFolder("INBOX");
+		Folder dossier = store.getFolder(dossierNom);
 		dossier.open(Folder.READ_WRITE);
 		
 		try
@@ -208,7 +209,7 @@ public class MailService
 	}
 
 	//envoi d'un mail (SMTP, Postfix)
-	public static void envoyer(String from, String to, String sujet, String corps) throws MessagingException
+	public static MimeMessage envoyer(String from, String to, String sujet, String corps) throws MessagingException
 	{
 		Properties props = new Properties();
 		props.put("mail.smtp.host", "127.0.0.1");
@@ -220,6 +221,77 @@ public class MailService
 		msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to));
 		msg.setSubject(sujet, "UTF-8");
 		msg.setText(corps, "UTF-8");
+		msg.setSentDate(new java.util.Date());
 		Transport.send(msg);
+		return msg;
+	}
+	
+	public static void sauverEnvoye(Store store, MimeMessage msg) throws MessagingException
+	{
+		Folder envoyes = store.getFolder("Sent");
+		if(!envoyes.exists())
+		{
+			envoyes.create(Folder.HOLDS_MESSAGES);
+		}
+		msg.setFlag(Flags.Flag.SEEN, true);
+		envoyes.appendMessages(new Message[] { msg });
+	}
+	
+	public static List<MailEnvoye> listerEnvoyes(Store store) throws MessagingException
+	{
+		List<MailEnvoye> liste = new ArrayList<MailEnvoye>();
+		SimpleDateFormat format = new SimpleDateFormat("d MMM HH:mm", Locale.FRENCH);
+		
+		Folder dossier = store.getFolder("Sent");
+		if(!dossier.exists())
+		{
+			return liste;
+		}
+		dossier.open(Folder.READ_ONLY);
+		
+		try
+		{
+			for(Message m : dossier.getMessages())
+			{
+				int num = m.getMessageNumber();
+		        String destinataire = "inconnu";
+
+				Address[] dest = m.getRecipients(Message.RecipientType.TO);
+				if(dest != null && dest.length > 0)
+				{
+					if(dest[0] instanceof InternetAddress)
+					{
+						String adr = ((InternetAddress) dest[0]).getAddress();
+						if(adr != null && !adr.isEmpty())
+						{
+							destinataire = adr;
+						}
+					}
+					else
+					{
+						destinataire = dest[0].toString();
+					}
+				}
+				String sujet = m.getSubject();
+				if(sujet == null || sujet.isEmpty())
+				{
+					sujet = "(sans sujet)";
+				}
+				
+				String date = "";
+				if(m.getSentDate() != null)
+				{
+					date = format.format(m.getSentDate());
+				}
+				
+				liste.add(new MailEnvoye(num, destinataire, sujet, "", date));
+			}
+		}
+		finally
+		{
+			dossier.close();
+		}
+		Collections.reverse(liste);
+		return liste;
 	}
 }

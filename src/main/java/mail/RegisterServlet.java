@@ -16,7 +16,7 @@ public class RegisterServlet extends HttpServlet
 
 	private static final long serialVersionUID = 1L;
 	
-	private static final Set<String> RESERVES = Set.of("root", "postmaster", "admin", "administrator", "mailer-daemon", "nobody", "abuse");
+	private static final Set<String> RESERVES = Set.of("root", "postmaster", "admin", "administrator", "mailer-daemon", "nobody", "abuse", "nyonitiana", "vmail", "www-data", "mysql");
 	
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException

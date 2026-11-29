@@ -164,8 +164,8 @@
 
 					<!-- ================= MAIN CONTENT ================= -->
 
-					<div class="main-box" data-conversation-id="${conversation.id}">
-
+					<div class="main-box" data-conversation-id="${conversation.id}"
+                        data-current-user="<c:out value='${sessionScope.user}'/>">
 						<!-- ===== TOOLBAR ===== -->
 
 						<div class="conversation-toolbar">
