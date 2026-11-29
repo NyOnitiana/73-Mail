@@ -158,9 +158,9 @@
 
                                     <c:forEach var="message" items="${sentMessages}">
 
-										<div class="conversation-item"
-										     data-id="<c:out value='${message.id}'/>"
-										     onclick="window.location.href='${ctx}/conversation?id=${message.id}&amp;folder=Sent'">
+									<div class="conversation-item"
+									     data-id="<c:out value='${message.id}'/>"
+									     onclick="window.location.href='${ctx}/conversation?id=${message.id}&amp;folder=Sent'">
                                             
                                             <div class="conversation-selection">
 
