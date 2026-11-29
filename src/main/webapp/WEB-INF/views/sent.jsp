@@ -45,7 +45,6 @@
 
                     </div>
 
-
                     <div class="head-center">
 
                         <form action="${ctx}/inbox" method="get" role="search">
@@ -56,7 +55,6 @@
                         </form>
 
                     </div>
-
 
                     <div class="head-right">
 
@@ -69,143 +67,166 @@
 
                             </button>
 
-                            <!-- FENÊTRE PARAMÈTRES -->
+                            <div class="settings-panel" id="settings-panel" hidden>
 
-                            <!-- ========================================
-                                         OPTIONS PRINCIPALES
-                            ======================================== -->
+                                <div class="settings-header">
+                                    <h2>Paramètres</h2>
+                                    <button type="button" id="close-settings" aria-label="Fermer">
+                                        &times;
+                                    </button>
+                                </div>
 
-                            <div class="settings-options" id="settings-options">
+                                <!-- FENÊTRE PARAMÈTRES -->
 
-                                <button type="button" class="settings-option" data-settings-view="email">
+                                <!-- ========================================
 
-                                    <img src="${ctx}/imagefile/iconfile/mail.svg" alt="">
+                                 OPTIONS PRINCIPALES
 
-                                    <span>Modifier l'adresse e-mail</span>
+                    ======================================== -->
 
-                                    <span class="settings-arrow">›</span>
+                                <div class="settings-options" id="settings-options">
 
-                                </button>
+                                    <button type="button" class="settings-option" data-settings-view="email">
 
-                                <button type="button" class="settings-option" data-settings-view="password">
+                                        <img src="${ctx}/imagefile/iconfile/mail.svg" alt="">
 
-                                    <img src="${ctx}/imagefile/iconfile/lock.svg" alt="">
+                                        <span>Modifier l'adresse e-mail</span>
 
-                                    <span>Modifier le mot de passe</span>
+                                        <span class="settings-arrow">›</span>
 
-                                    <span class="settings-arrow">›</span>
-
-                                </button>
-
-                            </div>
-
-
-                            <!-- ========================================
-                                    MODIFICATION DE L'EMAIL
-                                ======================================== -->
-
-                            <div class="settings-view" id="email-settings" hidden>
-
-                                <button type="button" class="settings-back" data-settings-back>
-                                    ← Retour
-                                </button>
-
-                                <h3>Modifier l'adresse e-mail</h3>
-
-                                <form id="change-email-form">
-
-                                    <div class="settings-field">
-
-                                        <label for="current-email">Adresse actuelle</label>
-
-                                        <input type="email" id="current-email" value="${sessionScope.user}@73mail.mg"
-                                            readonly>
-
-                                    </div>
-
-                                    <div class="settings-field">
-
-                                        <label for="new-email">Nouvelle adresse e-mail</label>
-
-                                        <input type="email" id="new-email" name="newEmail"
-                                            placeholder="Nouvelle adresse" required>
-
-                                    </div>
-
-                                    <div class="settings-field">
-
-                                        <label for="confirm-email">Confirmer la nouvelle adresse</label>
-
-                                        <input type="email" id="confirm-email" name="confirmEmail"
-                                            placeholder="Confirmer l'adresse" required>
-
-                                    </div>
-
-                                    <p id="email-settings-status" role="status"></p>
-
-                                    <button type="button" id="save-email-btn" class="settings-save-btn">
-                                        Enregistrer
                                     </button>
 
-                                </form>
+                                    <button type="button" class="settings-option" data-settings-view="password">
 
-                            </div>
+                                        <img src="${ctx}/imagefile/iconfile/lock.svg" alt="">
 
+                                        <span>Modifier le mot de passe</span>
 
-                            <!-- ========================================
-                                     MODIFICATION DU MOT DE PASSE
-                            ======================================== -->
+                                        <span class="settings-arrow">›</span>
 
-                            <div class="settings-view" id="password-settings" hidden>
-
-                                <button type="button" class="settings-back" data-settings-back>
-                                    ← Retour
-                                </button>
-
-                                <h3>Modifier le mot de passe</h3>
-
-                                <form id="change-password-form">
-
-                                    <div class="settings-field">
-
-                                        <label for="current-password">Mot de passe actuel</label>
-
-                                        <input type="password" id="current-password" name="currentPassword"
-                                            placeholder="Mot de passe actuel" autocomplete="current-password" required>
-
-                                    </div>
-
-                                    <div class="settings-field">
-
-                                        <label for="new-password">Nouveau mot de passe</label>
-
-                                        <input type="password" id="new-password" name="newPassword"
-                                            placeholder="Nouveau mot de passe" autocomplete="new-password" required>
-
-                                    </div>
-
-                                    <div class="settings-field">
-
-                                        <label for="confirm-password">Confirmer le mot de passe</label>
-
-                                        <input type="password" id="confirm-password" name="confirmPassword"
-                                            placeholder="Confirmer le mot de passe" autocomplete="new-password"
-                                            required>
-
-                                    </div>
-
-                                    <p id="password-settings-status" role="status"></p>
-
-                                    <button type="button" id="save-password-btn" class="settings-save-btn">
-                                        Enregistrer
                                     </button>
 
-                                </form>
+                                </div>
 
-                            </div>
+                                <!-- ========================================
+
+                            MODIFICATION DE L'EMAIL
+
+                        ======================================== -->
+
+                                <div class="settings-view" id="email-settings" hidden>
+
+                                    <button type="button" class="settings-back" data-settings-back>
+
+                                        ← Retour
+
+                                    </button>
+
+                                    <h3>Modifier l'adresse e-mail</h3>
+
+                                    <form id="change-email-form">
+
+                                        <div class="settings-field">
+
+                                            <label for="current-email">Adresse actuelle</label>
+
+                                            <input type="email" id="current-email"
+                                                value="${sessionScope.user}@73mail.mg" readonly>
+
+                                        </div>
+
+                                        <div class="settings-field">
+
+                                            <label for="new-email">Nouvelle adresse e-mail</label>
+
+                                            <input type="email" id="new-email" name="newEmail"
+                                                placeholder="Nouvelle adresse" required>
+
+                                        </div>
+
+                                        <div class="settings-field">
+
+                                            <label for="confirm-email">Confirmer la nouvelle adresse</label>
+
+                                            <input type="email" id="confirm-email" name="confirmEmail"
+                                                placeholder="Confirmer l'adresse" required>
+
+                                        </div>
+
+                                        <p id="email-settings-status" role="status"></p>
+
+                                        <button type="button" id="save-email-btn" class="settings-save-btn">
+
+                                            Enregistrer
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                                <!-- ========================================
+
+                             MODIFICATION DU MOT DE PASSE
+
+                    ======================================== -->
+
+                                <div class="settings-view" id="password-settings" hidden>
+
+                                    <button type="button" class="settings-back" data-settings-back>
+
+                                        ← Retour
+
+                                    </button>
+
+                                    <h3>Modifier le mot de passe</h3>
+
+                                    <form id="change-password-form">
+
+                                        <div class="settings-field">
+
+                                            <label for="current-password">Mot de passe actuel</label>
+
+                                            <input type="password" id="current-password" name="currentPassword"
+                                                placeholder="Mot de passe actuel" autocomplete="current-password"
+                                                required>
+
+                                        </div>
+
+                                        <div class="settings-field">
+
+                                            <label for="new-password">Nouveau mot de passe</label>
+
+                                            <input type="password" id="new-password" name="newPassword"
+                                                placeholder="Nouveau mot de passe" autocomplete="new-password" required>
+
+                                        </div>
+
+                                        <div class="settings-field">
+
+                                            <label for="confirm-password">Confirmer le mot de passe</label>
+
+                                            <input type="password" id="confirm-password" name="confirmPassword"
+                                                placeholder="Confirmer le mot de passe" autocomplete="new-password"
+                                                required>
+
+                                        </div>
+
+                                        <p id="password-settings-status" role="status"></p>
+
+                                        <button type="button" id="save-password-btn" class="settings-save-btn">
+
+                                            Enregistrer
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div> <!-- fermeture de settings-panel -->
 
                         </div>
-
 
                         <div class="profil">
 
@@ -224,23 +245,31 @@
 
                                     <button type="button" class="profile-menu-close" id="close-profile-menu"
                                         aria-label="Fermer">
-                                        &times;
+
+                                        ×
+
                                     </button>
 
                                     <div class="profile-account">
 
                                         <div class="profile-avatar">
+
                                             <span class="profile-avatar-initial" id="profile-avatar-initial"></span>
+
                                         </div>
 
                                         <div class="profile-account-info">
 
                                             <strong>
+
                                                 <c:out value="${sessionScope.user}" />
+
                                             </strong>
 
                                             <span>
+
                                                 <c:out value="${sessionScope.user}" />@73mail.mg
+
                                             </span>
 
                                         </div>
