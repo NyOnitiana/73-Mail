@@ -16,7 +16,7 @@
             <link rel="stylesheet" href="${ctx}/css/layout.css">
             <link rel="stylesheet" href="${ctx}/css/header.css">
             <link rel="stylesheet" href="${ctx}/css/sidebar.css">
-            <link rel="stylesheet" href="${ctx}/css/sent.css">  
+            <link rel="stylesheet" href="${ctx}/css/sent.css">
             <link rel="stylesheet" href="${ctx}/css/compose.css">
             <link rel="stylesheet" href="${ctx}/css/responsive.css">
         </head>
@@ -26,14 +26,17 @@
             <div class="app-container">
 
 
-                <!-- ======= EN-TÊTE ======= -->
+                <!-- ================= HEADER ================= -->
+
                 <header class="header">
 
                     <div class="head-left">
 
                         <button class="burger-menu" type="button" aria-label="Afficher ou masquer le menu latéral"
                             id="sidebar-toggle">
+
                             <img src="${ctx}/imagefile/iconfile/menu.svg" alt="">
+
                         </button>
 
                         <img src="${ctx}/imagefile/logo.svg" alt="Logo 73-Mail">
@@ -42,39 +45,223 @@
 
                     </div>
 
+
                     <div class="head-center">
 
                         <form action="${ctx}/inbox" method="get" role="search">
+
                             <input type="search" name="q" placeholder="Rechercher des e-mails..."
-                                aria-label="Rechercher des e-mails" value="<c:out value='${param.q}'/>">
+                                aria-label="Rechercher des e-mails">
+
                         </form>
 
                     </div>
 
+
                     <div class="head-right">
 
-                        <button class="parameter" type="button" aria-label="Paramètres">
-                            <img src="${ctx}/imagefile/iconfile/settings.svg" alt="">
-                        </button>
+                        <div class="settings">
+
+                            <button class="parameter" type="button" id="settings-button" aria-label="Paramètres"
+                                aria-expanded="false" aria-controls="settings-panel">
+
+                                <img src="${ctx}/imagefile/iconfile/settings.svg" alt="">
+
+                            </button>
+
+                            <!-- FENÊTRE PARAMÈTRES -->
+
+                            <!-- ========================================
+                                         OPTIONS PRINCIPALES
+                            ======================================== -->
+
+                            <div class="settings-options" id="settings-options">
+
+                                <button type="button" class="settings-option" data-settings-view="email">
+
+                                    <img src="${ctx}/imagefile/iconfile/mail.svg" alt="">
+
+                                    <span>Modifier l'adresse e-mail</span>
+
+                                    <span class="settings-arrow">›</span>
+
+                                </button>
+
+                                <button type="button" class="settings-option" data-settings-view="password">
+
+                                    <img src="${ctx}/imagefile/iconfile/lock.svg" alt="">
+
+                                    <span>Modifier le mot de passe</span>
+
+                                    <span class="settings-arrow">›</span>
+
+                                </button>
+
+                            </div>
+
+
+                            <!-- ========================================
+                                    MODIFICATION DE L'EMAIL
+                                ======================================== -->
+
+                            <div class="settings-view" id="email-settings" hidden>
+
+                                <button type="button" class="settings-back" data-settings-back>
+                                    ← Retour
+                                </button>
+
+                                <h3>Modifier l'adresse e-mail</h3>
+
+                                <form id="change-email-form">
+
+                                    <div class="settings-field">
+
+                                        <label for="current-email">Adresse actuelle</label>
+
+                                        <input type="email" id="current-email" value="${sessionScope.user}@73mail.mg"
+                                            readonly>
+
+                                    </div>
+
+                                    <div class="settings-field">
+
+                                        <label for="new-email">Nouvelle adresse e-mail</label>
+
+                                        <input type="email" id="new-email" name="newEmail"
+                                            placeholder="Nouvelle adresse" required>
+
+                                    </div>
+
+                                    <div class="settings-field">
+
+                                        <label for="confirm-email">Confirmer la nouvelle adresse</label>
+
+                                        <input type="email" id="confirm-email" name="confirmEmail"
+                                            placeholder="Confirmer l'adresse" required>
+
+                                    </div>
+
+                                    <p id="email-settings-status" role="status"></p>
+
+                                    <button type="button" id="save-email-btn" class="settings-save-btn">
+                                        Enregistrer
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+
+                            <!-- ========================================
+                                     MODIFICATION DU MOT DE PASSE
+                            ======================================== -->
+
+                            <div class="settings-view" id="password-settings" hidden>
+
+                                <button type="button" class="settings-back" data-settings-back>
+                                    ← Retour
+                                </button>
+
+                                <h3>Modifier le mot de passe</h3>
+
+                                <form id="change-password-form">
+
+                                    <div class="settings-field">
+
+                                        <label for="current-password">Mot de passe actuel</label>
+
+                                        <input type="password" id="current-password" name="currentPassword"
+                                            placeholder="Mot de passe actuel" autocomplete="current-password" required>
+
+                                    </div>
+
+                                    <div class="settings-field">
+
+                                        <label for="new-password">Nouveau mot de passe</label>
+
+                                        <input type="password" id="new-password" name="newPassword"
+                                            placeholder="Nouveau mot de passe" autocomplete="new-password" required>
+
+                                    </div>
+
+                                    <div class="settings-field">
+
+                                        <label for="confirm-password">Confirmer le mot de passe</label>
+
+                                        <input type="password" id="confirm-password" name="confirmPassword"
+                                            placeholder="Confirmer le mot de passe" autocomplete="new-password"
+                                            required>
+
+                                    </div>
+
+                                    <p id="password-settings-status" role="status"></p>
+
+                                    <button type="button" id="save-password-btn" class="settings-save-btn">
+                                        Enregistrer
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
 
                         <div class="profil">
 
-                            <button class="butt-profil-img" type="button" aria-label="Menu du profil" id="profil-button"
-                                aria-haspopup="true" aria-expanded="false">
+                            <button class="butt-profil-img" type="button" aria-label="Menu du compte" id="profil-button"
+                                aria-haspopup="true" aria-expanded="false" aria-controls="profil-menu-drop">
+
                                 <img src="${ctx}/imagefile/iconfile/user-round.svg" alt="">
+
                             </button>
 
-                            <div class="menu-profil" id="profil-menu-drop">
+                            <div class="menu-profil" id="profil-menu-drop" hidden>
 
-                                <a href="${ctx}/profile">
-                                    <img src="${ctx}/imagefile/iconfile/user-pen.svg" alt="">
-                                    Profil
-                                </a>
+                                <!-- COMPTE ACTUEL -->
 
-                                <a href="${ctx}/logout">
-                                    <img src="${ctx}/imagefile/iconfile/log-out.svg" alt="">
-                                    Déconnexion
-                                </a>
+                                <div class="profile-menu-header">
+
+                                    <button type="button" class="profile-menu-close" id="close-profile-menu"
+                                        aria-label="Fermer">
+                                        &times;
+                                    </button>
+
+                                    <div class="profile-account">
+
+                                        <div class="profile-avatar">
+                                            <span class="profile-avatar-initial" id="profile-avatar-initial"></span>
+                                        </div>
+
+                                        <div class="profile-account-info">
+
+                                            <strong>
+                                                <c:out value="${sessionScope.user}" />
+                                            </strong>
+
+                                            <span>
+                                                <c:out value="${sessionScope.user}" />@73mail.mg
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- ACTIONS DU COMPTE -->
+
+                                <div class="profile-menu-actions">
+
+                                    <a href="${ctx}/logout" class="profile-menu-item">
+
+                                        <img src="${ctx}/imagefile/iconfile/log-out.svg" alt="">
+
+                                        <span>Déconnexion</span>
+
+                                    </a>
+
+                                </div>
 
                             </div>
 
@@ -83,6 +270,7 @@
                     </div>
 
                 </header>
+
 
                 <div class="app-body">
 
@@ -158,10 +346,9 @@
 
                                     <c:forEach var="message" items="${sentMessages}">
 
-									<div class="conversation-item"
-									     data-id="<c:out value='${message.id}'/>"
-									     onclick="window.location.href='${ctx}/conversation?id=${message.id}&amp;folder=Sent'">
-                                            
+                                        <div class="conversation-item" data-id="<c:out value='${message.id}'/>"
+                                            onclick="window.location.href='${ctx}/conversation?id=${message.id}&amp;folder=Sent'">
+
                                             <div class="conversation-selection">
 
                                                 <input type="checkbox" class="select-checkbox"
@@ -314,7 +501,7 @@
 
             <script src="${ctx}/jsfile/sent.js" defer></script>
             <script src="${ctx}/jsfile/compose.js" defer></script>
-			<script src="${ctx}/jsfile/layout.js" defer></script>
+            <script src="${ctx}/jsfile/layout.js" defer></script>
         </body>
 
         </html>
