@@ -664,3 +664,7 @@
 #password-settings-status.is-success {
     color: #188038;
 }
+
+.settings-options[hidden] {
+    display: none !important;
+}
