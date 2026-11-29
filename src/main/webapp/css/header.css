@@ -163,3 +163,504 @@
     background-color: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
 }
+
+/* ========================================
+   7. PROFILE MENU - ACCOUNT SELECTOR
+======================================== */
+
+/* Conteneur du menu */
+
+.menu-profil {
+    display: none;
+
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+
+    width: 320px;
+    max-width: calc(100vw - 24px);
+
+    padding: 0;
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15);
+
+    overflow: hidden;
+    z-index: 1100;
+}
+
+/* État ouvert */
+
+.menu-profil.open {
+    display: block;
+}
+
+.menu-profil[hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   PROFILE HEADER
+======================================== */
+
+.profile-menu-header {
+    position: relative;
+    padding: 28px 20px 22px;
+
+    text-align: center;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* Bouton fermer */
+
+.profile-menu-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--color-text-secondary);
+
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.profile-menu-close:hover {
+    background-color: var(--color-background);
+}
+
+
+/* Informations du compte */
+
+.profile-account {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background-color: var(--color-primary-light);
+}
+
+.profile-avatar-initial {
+    font-size: 27px;
+    font-weight: 600;
+    color: var(--color-text);
+    text-transform: uppercase;
+}
+
+.profile-account-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    min-width: 0;
+    max-width: 100%;
+}
+
+.profile-account-info strong {
+    color: var(--color-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.profile-account-info span {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   PROFILE MENU ACTIONS
+======================================== */
+
+.profile-menu-actions {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+}
+
+.profile-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-height: 48px;
+    padding: 10px 14px;
+
+    border-radius: 10px;
+
+    color: var(--color-text);
+    font-size: 14px;
+    text-decoration: none;
+
+    transition: background-color 0.2s ease;
+}
+
+.profile-menu-item:hover {
+    background-color: var(--color-background);
+}
+
+.profile-menu-item img {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* Icône Ajouter un compte */
+
+.profile-menu-icon {
+    width: 20px;
+    height: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 23px;
+    font-weight: 400;
+
+    flex-shrink: 0;
+}
+
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 480px) {
+
+    .menu-profil {
+        position: fixed;
+        top: calc(var(--header-height) + 8px);
+        right: 12px;
+
+        width: 320px;
+    }
+
+}
+
+/* ========================================
+   7. SETTINGS PANEL
+======================================== */
+
+.settings {
+    position: relative;
+}
+
+/* Fenêtre principale */
+
+.settings-panel {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+
+    width: 340px;
+    max-width: calc(100vw - 24px);
+
+    padding: 0;
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15);
+
+    overflow: hidden;
+    z-index: 1100;
+}
+
+.settings-panel[hidden],
+.settings-view[hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   SETTINGS HEADER
+======================================== */
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 18px 20px;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.settings-header h2 {
+    margin: 0;
+
+    color: var(--color-text);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.settings-header button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--color-text-secondary);
+
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.settings-header button:hover {
+    background-color: var(--color-background);
+}
+
+
+/* ========================================
+   SETTINGS OPTIONS
+======================================== */
+
+.settings-options {
+    display: flex;
+    flex-direction: column;
+
+    padding: 10px;
+}
+
+.settings-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 50px;
+
+    padding: 12px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: transparent;
+    color: var(--color-text);
+
+    text-align: left;
+    font-size: 13px;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.settings-option:hover {
+    background-color: var(--color-background);
+}
+
+.settings-option img {
+    width: 20px;
+    height: 20px;
+}
+
+.settings-option > span:nth-child(2) {
+    flex: 1;
+}
+
+.settings-arrow {
+    color: var(--color-text-secondary);
+    font-size: 22px;
+}
+
+
+/* ========================================
+   SETTINGS VIEWS
+======================================== */
+
+.settings-view {
+    padding: 18px 20px 22px;
+}
+
+.settings-view h3 {
+    margin: 18px 0 20px;
+
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/* Bouton retour */
+
+.settings-back {
+    padding: 6px 0;
+
+    border: none;
+    background: transparent;
+
+    color: var(--color-text-secondary);
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.settings-back:hover {
+    color: var(--color-primary);
+}
+
+
+/* ========================================
+   SETTINGS FORM FIELDS
+======================================== */
+
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-bottom: 16px;
+}
+
+.settings-field label {
+    color: var(--color-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.settings-field input {
+    width: 100%;
+    height: 42px;
+
+    padding: 0 12px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+
+    outline: none;
+
+    background-color: var(--color-background);
+    color: var(--color-text);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    transition: border-color 0.2s ease;
+}
+
+.settings-field input:focus {
+    border-color: var(--color-primary);
+}
+
+.settings-field input[readonly] {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   SETTINGS STATUS
+======================================== */
+
+#email-settings-status,
+#password-settings-status {
+    margin: 8px 0;
+
+    font-size: 12px;
+}
+
+
+/* ========================================
+   SETTINGS SAVE BUTTON
+======================================== */
+
+.settings-save-btn {
+    width: 100%;
+    min-height: 42px;
+
+    margin-top: 8px;
+    padding: 10px;
+
+    border: none;
+    border-radius: var(--radius-sm);
+
+    background-color: var(--color-primary);
+    color: var(--color-text);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.settings-save-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 480px) {
+
+    .settings-panel {
+        position: fixed;
+
+        top: calc(var(--header-height) + 8px);
+        right: 12px;
+
+        width: 340px;
+    }
+
+}
+
+/* ========================================
+   SETTINGS VALIDATION MESSAGES
+======================================== */
+
+#email-settings-status,
+#password-settings-status {
+    min-height: 18px;
+    margin: 10px 0;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#email-settings-status.is-error,
+#password-settings-status.is-error {
+    color: #d93025;
+}
+
+#email-settings-status.is-success,
+#password-settings-status.is-success {
+    color: #188038;
+}
