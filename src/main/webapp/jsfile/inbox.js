@@ -1,324 +1,667 @@
-/* ========================================
-   73-MAIL - INBOX JAVASCRIPT
-   ======================================== */
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
-/* 1. GESTION DES FAVORIS */
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 
-const starButtons = document.querySelectorAll(".star-btn");
+<!DOCTYPE html>
 
-starButtons.forEach(button => {
+<html lang="fr">
 
-    button.addEventListener("click", () => {
+<head>
 
-        button.classList.toggle("active");
+    <meta charset="UTF-8">
 
-        const isActive = button.classList.contains("active");
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        button.setAttribute("aria-pressed", isActive);
+    <link rel="stylesheet" href="${ctx}/css/base.css">
 
-        button.setAttribute(
-            "aria-label",
-            isActive ? "Retirer des favoris" : "Ajouter aux favoris"
-        );
+    <link rel="stylesheet" href="${ctx}/css/layout.css">
 
-    });
+    <link rel="stylesheet" href="${ctx}/css/header.css">
 
-});
+    <link rel="stylesheet" href="${ctx}/css/sidebar.css">
 
+    <link rel="stylesheet" href="${ctx}/css/inbox.css">
 
-/* 2. GESTION LU / NON LU */
+    <link rel="stylesheet" href="${ctx}/css/compose.css">
 
-const readButtons = document.querySelectorAll(".toggle-read-btn");
+    <title>73-Mail - Boîte de réception</title>
 
-readButtons.forEach(button => {
+</head>
 
-    button.addEventListener("click", () => {
+<body>
 
-        const conversation = button.closest(".conversation-item");
+    <div class="app-container">
 
-        const isUnread = conversation.classList.contains("unread");
+        <!-- ================= HEADER ================= -->
 
-        // Inverser l'état
-        conversation.classList.toggle("unread", !isUnread);
-        conversation.classList.toggle("read", isUnread);
+        <header class="header">
 
-        // Synchroniser les icônes
-        updateReadIcons();
+            <div class="head-left">
 
-    });
+                <button class="burger-menu" type="button" aria-label="Afficher ou masquer le menu latéral"
 
-});
+                    id="sidebar-toggle">
 
+                    <img src="${ctx}/imagefile/iconfile/menu.svg" alt="">
 
-/* ========================================
-   3. SELECTION DES CONVERSATIONS
-   ======================================== */
+                </button>
 
-const checkboxes = document.querySelectorAll(".select-checkbox");
+                <img src="${ctx}/imagefile/logo.svg" alt="Logo 73-Mail">
 
-const selectionToolbar = document.getElementById("selection-toolbar");
-const selectionCount = document.getElementById("selection-count");
+                <span class="site-name">73-Mail</span>
 
-const bulkReadButton = document.getElementById("bulk-read-btn");
-const bulkReadIcon = bulkReadButton.querySelector("img");
+            </div>
 
-const bulkDeleteButton = document.getElementById("bulk-delete-btn");
+            <div class="head-center">
 
+                <form action="${ctx}/inbox" method="get" role="search">
 
-/* ========================================
-   SAUVEGARDE DE L'ETAT DES CONVERSATIONS
-   ======================================== */
+                    <input type="search" name="q" placeholder="Rechercher des e-mails..."
 
-function saveReadState(conversation) {
+                        aria-label="Rechercher des e-mails">
 
-    const states = JSON.parse(
-        localStorage.getItem("73mail-read-states") || "{}"
-    );
+                </form>
 
-    states[conversation.dataset.id] =
-        conversation.classList.contains("read");
+            </div>
 
-    localStorage.setItem(
-        "73mail-read-states",
-        JSON.stringify(states)
-    );
+            <div class="head-right">
 
-}
+                <div class="settings">
 
+                    <button class="parameter" type="button" id="settings-button" aria-label="Paramètres"
 
-// Restaurer les états au chargement
-function restoreReadStates() {
+                        aria-expanded="false" aria-controls="settings-panel">
 
-    const states = JSON.parse(
-        localStorage.getItem("73mail-read-states") || "{}"
-    );
+                        <img src="${ctx}/imagefile/iconfile/settings.svg" alt="">
 
-    document.querySelectorAll(".conversation-item").forEach(conversation => {
+                    </button>
 
-        const id = conversation.dataset.id;
+                    <div class="settings-panel" id="settings-panel" hidden>
 
-        if (!id || states[id] === undefined) return;
+                        <div class="settings-header">
+                            <h2>Paramètres</h2>
+                            <button type="button" id="close-settings" aria-label="Fermer">
+                                &times;
+                            </button>
+                        </div>
 
-        conversation.classList.toggle("read", states[id]);
-        conversation.classList.toggle("unread", !states[id]);
+                    <!-- FENÊTRE PARAMÈTRES -->
 
-    });
+                    <!-- ========================================
 
-}
+                                 OPTIONS PRINCIPALES
 
-/* ========================================
-   4. SYNCHRONISATION DES ICONES
-   ======================================== */
+                    ======================================== -->
 
-function updateReadIcons() {
+                    <div class="settings-options" id="settings-options">
 
-    // Mettre à jour les icônes individuelles
-    document.querySelectorAll(".conversation-item").forEach(conversation => {
+                        <button type="button" class="settings-option" data-settings-view="email">
 
-        const readButton = conversation.querySelector(".toggle-read-btn");
+                            <img src="${ctx}/imagefile/iconfile/mail.svg" alt="">
 
-        if (!readButton) return;
+                            <span>Modifier l'adresse e-mail</span>
 
-        const icon = readButton.querySelector("img");
+                            <span class="settings-arrow">›</span>
 
-        const isUnread = conversation.classList.contains("unread");
+                        </button>
 
-        if (isUnread) {
+                        <button type="button" class="settings-option" data-settings-view="password">
 
-            icon.src = "imagefile/iconfile/mail-open.svg";
-            readButton.setAttribute("aria-label", "Marquer comme lu");
+                            <img src="${ctx}/imagefile/iconfile/lock.svg" alt="">
 
-        } else {
+                            <span>Modifier le mot de passe</span>
 
-            icon.src = "imagefile/iconfile/mail-dot.svg";
-            readButton.setAttribute("aria-label", "Marquer comme non lu");
+                            <span class="settings-arrow">›</span>
 
-        }
+                        </button>
 
-    });
+                    </div>
 
+                    <!-- ========================================
 
-    // Mettre à jour l'icône de la toolbar
-    const selectedCheckboxes = document.querySelectorAll(
-        ".select-checkbox:checked"
-    );
+                            MODIFICATION DE L'EMAIL
 
-    if (selectedCheckboxes.length === 0) return;
+                        ======================================== -->
 
-    const hasUnread = Array.from(selectedCheckboxes).some(checkbox => {
+                    <div class="settings-view" id="email-settings" hidden>
 
-        const conversation = checkbox.closest(".conversation-item");
+                        <button type="button" class="settings-back" data-settings-back>
 
-        return conversation.classList.contains("unread");
+                            ← Retour
 
-    });
+                        </button>
 
-    if (hasUnread) {
+                        <h3>Modifier l'adresse e-mail</h3>
 
-        bulkReadIcon.src = "imagefile/iconfile/mail-open.svg";
+                        <form id="change-email-form">
 
-        bulkReadButton.setAttribute("aria-label", "Marquer comme lu");
+                            <div class="settings-field">
 
-    } else {
+                                <label for="current-email">Adresse actuelle</label>
 
-        bulkReadIcon.src = "imagefile/iconfile/mail-dot.svg";
+                                <input type="email" id="current-email" value="${sessionScope.user}@73mail.mg"
 
-        bulkReadButton.setAttribute("aria-label", "Marquer comme non lu");
+                                    readonly>
 
-    }
+                            </div>
 
-}
+                            <div class="settings-field">
 
+                                <label for="new-email">Nouvelle adresse e-mail</label>
 
-/* ========================================
-   5. ACTUALISATION DE LA SELECTION
-   ======================================== */
+                                <input type="email" id="new-email" name="newEmail"
 
-function updateSelection() {
+                                    placeholder="Nouvelle adresse" required>
 
-    const selectedCheckboxes = document.querySelectorAll(
-        ".select-checkbox:checked"
-    );
+                            </div>
 
-    const count = selectedCheckboxes.length;
+                            <div class="settings-field">
 
-    // Afficher ou masquer la toolbar
-    selectionToolbar.classList.toggle("visible", count > 0);
+                                <label for="confirm-email">Confirmer la nouvelle adresse</label>
 
-    // Actualiser le compteur
-    selectionCount.textContent =
-        count + (count > 1
-            ? " conversations sélectionnées"
-            : " conversation sélectionnée");
+                                <input type="email" id="confirm-email" name="confirmEmail"
 
-    // Actualiser les icônes
-    updateReadIcons();
+                                    placeholder="Confirmer l'adresse" required>
 
-}
+                            </div>
 
+                            <p id="email-settings-status" role="status"></p>
 
-// Écouter les changements des cases à cocher
-checkboxes.forEach(checkbox => {
+                            <button type="button" id="save-email-btn" class="settings-save-btn">
 
-    checkbox.addEventListener("change", updateSelection);
+                                Enregistrer
 
-});
+                            </button>
 
+                        </form>
 
-/* ========================================
-   6. ACTION GROUPEE : LU / NON LU
-   ======================================== */
+                    </div>
 
-bulkReadButton.addEventListener("click", () => {
+                    <!-- ========================================
 
-    const selectedCheckboxes = document.querySelectorAll(
-        ".select-checkbox:checked"
-    );
+                             MODIFICATION DU MOT DE PASSE
 
-    const conversations = Array.from(selectedCheckboxes).map(checkbox =>
-        checkbox.closest(".conversation-item")
-    );
+                    ======================================== -->
 
-    if (conversations.length === 0) return;
+                    <div class="settings-view" id="password-settings" hidden>
 
-    // Vérifier si au moins une conversation est non lue
-    const hasUnread = conversations.some(conversation =>
-        conversation.classList.contains("unread")
-    );
+                        <button type="button" class="settings-back" data-settings-back>
 
-    // Si au moins une est non lue, tout devient lu.
-    // Sinon, tout devient non lu.
-    const newState = hasUnread ? "read" : "unread";
+                            ← Retour
 
-    conversations.forEach(conversation => {
+                        </button>
 
-        conversation.classList.remove("read", "unread");
+                        <h3>Modifier le mot de passe</h3>
 
-        conversation.classList.add(newState);
+                        <form id="change-password-form">
 
-    });
+                            <div class="settings-field">
 
-    // Actualiser toutes les icônes
-    updateReadIcons();
+                                <label for="current-password">Mot de passe actuel</label>
 
-});
+                                <input type="password" id="current-password" name="currentPassword"
 
+                                    placeholder="Mot de passe actuel" autocomplete="current-password" required>
 
-/* ========================================
-   7. ACTION GROUPEE : SUPPRESSION
-   ======================================== */
+                            </div>
 
-bulkDeleteButton.addEventListener("click", () => {
+                            <div class="settings-field">
 
-    const selectedCheckboxes = document.querySelectorAll(
-        ".select-checkbox:checked"
-    );
+                                <label for="new-password">Nouveau mot de passe</label>
 
-    selectedCheckboxes.forEach(checkbox => {
+                                <input type="password" id="new-password" name="newPassword"
 
-        const conversation = checkbox.closest(".conversation-item");
+                                    placeholder="Nouveau mot de passe" autocomplete="new-password" required>
 
-        conversation.remove();
+                            </div>
 
-    });
+                            <div class="settings-field">
 
-    // Actualiser la toolbar et le compteur
-    updateSelection();
+                                <label for="confirm-password">Confirmer le mot de passe</label>
 
-});
+                                <input type="password" id="confirm-password" name="confirmPassword"
 
-/* ========================================
-   8. SUPPRESSION INDIVIDUELLE
-   ======================================== */
+                                    placeholder="Confirmer le mot de passe" autocomplete="new-password"
 
-const deleteButtons = document.querySelectorAll(".delete-btn");
+                                    required>
 
-deleteButtons.forEach(button => {
+                            </div>
 
-    button.addEventListener("click", () => {
+                            <p id="password-settings-status" role="status"></p>
 
-        const conversation = button.closest(".conversation-item");
+                            <button type="button" id="save-password-btn" class="settings-save-btn">
 
-        if (conversation) {
-            conversation.remove();
-        }
+                                Enregistrer
 
-        // Actualiser le compteur et la toolbar
-        updateSelection();
+                            </button>
 
-    });
+                        </form>
 
-});
+                    </div>
 
-/* ========================================
-   OUVRIR UNE CONVERSATION
-   ======================================== */
+                    </div> <!-- fermeture de settings-panel -->
 
-document.querySelectorAll(".conversation-item").forEach(conversation => {
+                </div>
 
-    conversation.addEventListener("click", (event) => {
+                <div class="profil">
 
-        // Ignorer les clics sur les boutons et cases à cocher
-        if (event.target.closest("button, input")) {
-            return;
-        }
+                    <button class="butt-profil-img" type="button" aria-label="Menu du compte" id="profil-button"
 
-        // Marquer comme lue
-        conversation.classList.remove("unread");
-        conversation.classList.add("read");
+                        aria-haspopup="true" aria-expanded="false" aria-controls="profil-menu-drop">
 
-        // Sauvegarder le nouvel état
-        saveReadState(conversation);
+                        <img src="${ctx}/imagefile/iconfile/user-round.svg" alt="">
 
-        // Ouvrir la conversation
-        window.location.href = conversation.dataset.href;
+                    </button>
 
-    });
+                    <div class="menu-profil" id="profil-menu-drop" hidden>
 
-});
+                        <!-- COMPTE ACTUEL -->
 
-// Synchronisation initiale
-restoreReadStates();
+                        <div class="profile-menu-header">
 
-updateSelection();  
+                            <button type="button" class="profile-menu-close" id="close-profile-menu"
+
+                                aria-label="Fermer">
+
+                                ×
+
+                            </button>
+
+                            <div class="profile-account">
+
+                                <div class="profile-avatar">
+
+                                    <span class="profile-avatar-initial" id="profile-avatar-initial"></span>
+
+                                </div>
+
+                                <div class="profile-account-info">
+
+                                    <strong>
+
+                                        <c:out value="${sessionScope.user}" />
+
+                                    </strong>
+
+                                    <span>
+
+                                        <c:out value="${sessionScope.user}" />@73mail.mg
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ACTIONS DU COMPTE -->
+
+                        <div class="profile-menu-actions">
+
+                            <a href="${ctx}/logout" class="profile-menu-item">
+
+                                <img src="${ctx}/imagefile/iconfile/log-out.svg" alt="">
+
+                                <span>Déconnexion</span>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <div class="app-body">
+
+            <!-- ================= BARRE LATÉRALE ================= -->
+
+            <aside class="sidebar" id="sidebar">
+
+                <button type="button" class="compose-btn" id="open-compose-btn">
+
+                    <img src="${ctx}/imagefile/iconfile/square-pen.svg" alt="">
+
+                    <span>Rédiger</span>
+
+                </button>
+
+                <nav class="sidebar-nav" aria-label="Dossiers">
+
+                    <a href="${ctx}/inbox" class="nav-link active" aria-current="page">
+
+                        <img src="${ctx}/imagefile/iconfile/inbox.svg" alt="">
+
+                        <span>Boîte de réception</span>
+
+                    </a>
+
+                    <a href="${ctx}/sent" class="nav-link">
+
+                        <img src="${ctx}/imagefile/iconfile/send.svg" alt="">
+
+                        <span>Envoyés</span>
+
+                    </a>
+
+                    <a href="${ctx}/starred" class="nav-link">
+
+                        <img src="${ctx}/imagefile/iconfile/star.svg" alt="">
+
+                        <span>Favoris</span>
+
+                    </a>
+
+                    <a href="${ctx}/trash" class="nav-link">
+
+                        <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
+
+                        <span>Corbeille</span>
+
+                    </a>
+
+                </nav>
+
+            </aside>
+
+            <!-- ======= CONTENU PRINCIPAL ======= -->
+
+            <main class="main-box">
+
+                <div class="head-box">
+
+                    <h1 id="page-title">
+
+                        <img src="${ctx}/imagefile/iconfile/inbox.svg" alt="">
+
+                        Boîte de réception
+
+                    </h1>
+
+                    <span id="nb-box">
+
+                        <c:out value="${conversationCount}" />
+
+                        conversation${conversationCount > 1 ? 's' : ''}
+
+                    </span>
+
+                </div>
+
+                <!-- ======= BARRE DE SÉLECTION ======= -->
+
+                <div class="selection-toolbar" id="selection-toolbar">
+
+                    <span id="selection-count" aria-live="polite">0 sélectionnée</span>
+
+                    <button type="button" id="bulk-read-btn" aria-label="Marquer la sélection comme lue">
+
+                        <img src="${ctx}/imagefile/iconfile/mail-open.svg" alt="">
+
+                    </button>
+
+                    <button type="button" id="bulk-delete-btn"
+
+                        aria-label="Supprimer les conversations sélectionnées">
+
+                        <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
+
+                    </button>
+
+                </div>
+
+                <!-- ======= LISTE DES CONVERSATIONS ======= -->
+
+                <div class="conversation-box">
+
+                    <c:choose>
+
+                        <c:when test="${not empty conversations}">
+
+                            <c:forEach var="conversation" items="${conversations}">
+
+                                <c:url var="conversationUrl" value="/conversation">
+
+                                    <c:param name="id" value="${conversation.id}" />
+
+                                </c:url>
+
+                                <div class="conversation-item ${conversation.read ? 'read' : 'unread'}"
+
+                                    data-id="<c:out value='${conversation.id}'/>"
+
+                                    data-href="${conversationUrl}">
+
+                                    <div class="conversation-selection">
+
+                                        <input type="checkbox" class="select-checkbox"
+
+                                            aria-label="Sélectionner cette conversation">
+
+                                        <button type="button"
+
+                                            class="star-btn ${conversation.starred ? 'active' : ''}"
+
+                                            aria-label="${conversation.starred ? 'Retirer des favoris' : 'Ajouter aux favoris'}"
+
+                                            aria-pressed="${conversation.starred}">
+
+                                            <c:choose>
+
+                                                <c:when test="${conversation.starred}">
+
+                                                    <img src="${ctx}/imagefile/iconfile/star-filled.svg" alt="">
+
+                                                </c:when>
+
+                                                <c:otherwise>
+
+                                                    <img src="${ctx}/imagefile/iconfile/star.svg" alt="">
+
+                                                </c:otherwise>
+
+                                            </c:choose>
+
+                                        </button>
+
+                                    </div>
+
+                                    <div class="conversation-content">
+
+                                        <span class="sender">
+
+                                            <c:out value="${conversation.senderName}" />
+
+                                        </span>
+
+                                        <span class="subject">
+
+                                            <c:out value="${conversation.subject}" />
+
+                                        </span>
+
+                                        <span class="excerpt">
+
+                                            <c:out value="${conversation.preview}" />
+
+                                        </span>
+
+                                    </div>
+
+                                    <div class="conversation-date">
+
+                                        <c:out value="${conversation.dateLabel}" />
+
+                                    </div>
+
+                                    <div class="conversation-actions">
+
+                                        <button type="button" class="reply-btn" aria-label="Répondre">
+
+                                            <img src="${ctx}/imagefile/iconfile/reply.svg" alt="">
+
+                                        </button>
+
+                                        <button type="button" class="delete-btn" aria-label="Supprimer">
+
+                                            <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
+
+                                        </button>
+
+                                        <button type="button" class="toggle-read-btn"
+
+                                            aria-label="${conversation.read ? 'Marquer comme non lue' : 'Marquer comme lue'}">
+
+                                            <c:choose>
+
+                                                <c:when test="${conversation.read}">
+
+                                                    <img src="${ctx}/imagefile/iconfile/mail-dot.svg" alt="">
+
+                                                </c:when>
+
+                                                <c:otherwise>
+
+                                                    <img src="${ctx}/imagefile/iconfile/mail-open.svg" alt="">
+
+                                                </c:otherwise>
+
+                                            </c:choose>
+
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </c:forEach>
+
+                        </c:when>
+
+                        <c:otherwise>
+
+                            <p class="empty-inbox">
+
+                                Aucune conversation pour le moment.
+
+                            </p>
+
+                        </c:otherwise>
+
+                    </c:choose>
+
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- ================= FENÊTRE DE COMPOSITION ================= -->
+
+    <div class="compose-window" id="compose-window" hidden>
+
+        <form id="compose-form" action="${ctx}/send" method="post" enctype="multipart/form-data" novalidate>
+
+            <div class="compose-header">
+
+                <h2>Nouveau message</h2>
+
+                <button type="button" id="close-compose-btn" aria-label="Fermer">
+
+                    <img src="${ctx}/imagefile/iconfile/x.svg" alt="">
+
+                </button>
+
+            </div>
+
+            <div class="compose-recipient">
+
+                <div class="recipient-label" id="recipient-label">
+
+                    Destinataire
+
+                </div>
+
+                <div class="recipient-input" id="recipient-input" hidden>
+
+                    <label for="recipient-email">À :</label>
+
+                    <input type="email" id="recipient-email" name="to" placeholder="Adresse e-mail">
+
+                </div>
+
+            </div>
+
+            <div class="compose-subject">
+
+                <input type="text" id="compose-subject" name="subject" placeholder="Objet" aria-label="Objet">
+
+            </div>
+
+            <div class="compose-body">
+
+                <textarea id="compose-message" name="body" placeholder="Écrire votre message..."
+
+                    aria-label="Message"></textarea>
+
+            </div>
+
+            <p id="compose-status" class="compose-status" role="status" aria-live="polite"></p>
+
+            <div class="compose-footer">
+
+                <div class="compose-footer-left">
+
+                    <button type="submit" id="send-compose-btn">
+
+                        Envoyer
+
+                    </button>
+
+                    <button type="button" id="attach-file-btn" aria-label="Joindre un fichier">
+
+                        <img src="${ctx}/imagefile/iconfile/paperclip.svg" alt="">
+
+                    </button>
+
+                    <input type="file" id="compose-file" name="attachment" hidden>
+
+                    <span id="file-name"></span>
+
+                </div>
+
+                <button type="button" id="delete-compose-btn" aria-label="Supprimer le brouillon">
+
+                    <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <script>
+
+        window.APP = { ctx: "${ctx}" };
+
+    </script>
+
+    <script src="${ctx}/jsfile/inbox.js" defer></script>
+
+    <script src="${ctx}/jsfile/compose.js" defer></script>
+    <script src="${ctx}/jsfile/layout.js" defer></script>
+
+</body>
+
+</html>
