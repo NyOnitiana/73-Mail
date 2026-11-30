@@ -15,8 +15,6 @@ const selectionToolbar = document.getElementById("selection-toolbar");
 
 const selectionCount = document.getElementById("selection-count");
 
-const bulkStarButton = document.getElementById("bulk-star-btn");
-
 const bulkDeleteButton = document.getElementById("bulk-delete-btn");
 
 
@@ -26,7 +24,9 @@ const bulkDeleteButton = document.getElementById("bulk-delete-btn");
 
 starButtons.forEach(button => {
 
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+
+        event.stopPropagation();
 
         button.classList.toggle("active");
 
@@ -188,3 +188,47 @@ checkboxes.forEach(checkbox => {
        }
 
    }
+
+/* ========================================
+   8. OUVERTURE D'UN MESSAGE ENVOYE
+   ======================================== */
+
+const conversationBox = document.querySelector(".conversation-box");
+
+if (conversationBox) {
+
+    conversationBox.addEventListener("click", (event) => {
+
+        const item = event.target.closest(".conversation-item");
+
+        if (!item) return;
+
+        // Les contrôles de sélection et les actions ne doivent pas ouvrir la ligne.
+        if (event.target.closest("input, .star-btn, .delete-btn")) return;
+
+        const destination = item.dataset.href;
+
+        if (destination) {
+            window.location.href = destination;
+        }
+
+    });
+
+    // Permet également l'ouverture au clavier.
+    conversationBox.addEventListener("keydown", (event) => {
+
+        if (event.key !== "Enter" && event.key !== " ") return;
+
+        const item = event.target.closest(".conversation-item");
+
+        if (!item || event.target !== item) return;
+
+        event.preventDefault();
+
+        if (item.dataset.href) {
+            window.location.href = item.dataset.href;
+        }
+
+    });
+
+}
