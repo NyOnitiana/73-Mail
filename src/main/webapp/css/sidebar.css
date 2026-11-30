@@ -1,6 +1,9 @@
-/* ============================= */
-/*            SIDEBAR            */
-/* ============================= */
+/* ========================================
+   73-MAIL - SIDEBAR
+   ======================================== */
+
+
+/* 1. SIDEBAR PRINCIPALE */
 
 .sidebar {
     width: 76px;
@@ -20,15 +23,16 @@
     transition: width 0.25s ease;
 }
 
-/* Déploiement au survol */
+
+/* 2. DEPLOIEMENT AU SURVOL */
+
 .sidebar:hover {
     width: var(--sidebar-width);
     min-width: var(--sidebar-width);
 }
 
-/* ============================= */
-/*         BOUTON COMPOSE        */
-/* ============================= */
+
+/* 3. BOUTON COMPOSE */
 
 .compose-btn {
     display: flex;
@@ -50,7 +54,6 @@
 
     font-size: 14px;
     font-weight: 600;
-
     white-space: nowrap;
 
     transition:
@@ -62,16 +65,8 @@
     background-color: var(--color-primary-hover);
 }
 
-/* Bouton Compose déployé */
-.sidebar:hover .compose-btn {
-    width: 100%;
-    justify-content: flex-start;
-    padding: 12px;
-}
 
-/* ============================= */
-/*          NAVIGATION           */
-/* ============================= */
+/* 4. NAVIGATION */
 
 .sidebar-nav {
     display: flex;
@@ -100,7 +95,6 @@
 
     font-size: 14px;
     font-weight: 500;
-
     white-space: nowrap;
 
     transition:
@@ -108,44 +102,50 @@
         background-color 0.2s ease;
 }
 
-/* Navigation déployée */
-.sidebar:hover .nav-link {
-    width: 100%;
-    justify-content: flex-start;
-    padding: 12px;
-}
 
-/* ============================= */
-/*            ICONES             */
-/* ============================= */
+/* 5. ICONES */
 
 .nav-link img,
 .compose-btn img {
     width: 19px;
     height: 19px;
-
     flex-shrink: 0;
 }
 
-/* ============================= */
-/*             TEXTES            */
-/* ============================= */
 
-/* Sidebar réduite : textes retirés du layout */
+/* 6. TEXTES */
+
 .nav-link span,
 .compose-btn span {
     display: none;
 }
 
-/* Sidebar déployée : textes visibles */
+
+/* 7. ELEMENTS DEPLOYES AU SURVOL OU AU VERROUILLAGE */
+
+.sidebar:hover .compose-btn,
+.app-container.sidebar-pinned .compose-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 12px;
+}
+
+.sidebar:hover .nav-link,
+.app-container.sidebar-pinned .nav-link {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 12px;
+}
+
 .sidebar:hover .nav-link span,
-.sidebar:hover .compose-btn span {
+.sidebar:hover .compose-btn span,
+.app-container.sidebar-pinned .nav-link span,
+.app-container.sidebar-pinned .compose-btn span {
     display: inline-block;
 }
 
-/* ============================= */
-/*         ETAT ACTIF            */
-/* ============================= */
+
+/* 8. ETAT ACTIF ET SURVOL DES LIENS */
 
 .nav-link.active {
     background-color: var(--color-primary-light);
@@ -157,3 +157,11 @@
     background-color: var(--color-primary-light);
 }
 
+
+/* 9. SIDEBAR VERROUILLEE PAR LE BURGER */
+
+.app-container.sidebar-pinned .sidebar,
+.app-container.sidebar-pinned .sidebar:hover {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+}
