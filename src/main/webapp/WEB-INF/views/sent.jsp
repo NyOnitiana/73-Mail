@@ -39,7 +39,7 @@
 
                         </button>
 
-                        <img src="${ctx}/imagefile/logo.svg" alt="Logo 73-Mail">
+                        <img src="${ctx}/imagefile/iconfile/logo.svg" alt="Logo 73-Mail">
 
                         <span class="site-name">73-Mail</span>
 
@@ -356,10 +356,6 @@
 
                             <span id="selection-count">0 message sélectionné</span>
 
-                            <button type="button" id="bulk-star-btn" aria-label="Ajouter aux favoris">
-                                <img src="${ctx}/imagefile/iconfile/star.svg" alt="">
-                            </button>
-
                             <button type="button" id="bulk-delete-btn" aria-label="Supprimer les messages sélectionnés">
                                 <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">
                             </button>
@@ -375,8 +371,17 @@
 
                                     <c:forEach var="message" items="${sentMessages}">
 
-                                        <div class="conversation-item" data-id="<c:out value='${message.id}'/>"
-                                            onclick="window.location.href='${ctx}/conversation?id=${message.id}&amp;folder=Sent'">
+                                        <c:url var="sentConversationUrl" value="/conversation">
+                                            <c:param name="id" value="${message.id}" />
+                                            <c:param name="folder" value="Sent" />
+                                        </c:url>
+
+                                        <div class="conversation-item"
+                                            data-id="<c:out value='${message.id}'/>"
+                                            data-href="${sentConversationUrl}"
+                                            tabindex="0"
+                                            role="link"
+                                            aria-label="Ouvrir le message envoyé">
 
                                             <div class="conversation-selection">
 
@@ -415,7 +420,7 @@
 
                                             <div class="conversation-actions">
 
-                                                <button type="button" aria-label="Ouvrir le message">
+                                                <button type="button" class="open-message-btn" aria-label="Ouvrir le message">
                                                     <img src="${ctx}/imagefile/iconfile/mail-open.svg" alt="">
                                                 </button>
 
