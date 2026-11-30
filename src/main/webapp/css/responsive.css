@@ -1,0 +1,281 @@
+/* ========================================
+   73-MAIL - RESPONSIVE LAYOUT
+   ======================================== */
+
+@media (max-width: 1000px) {
+    .main-box {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .head-center {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .conversation-content {
+        gap: 10px;
+    }
+
+    .conversation-date {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 760px) {
+    :root {
+        --header-height: 68px;
+    }
+
+    .header {
+        padding: 0 14px;
+    }
+
+    .head-left {
+        flex: 0 0 auto;
+        gap: 8px;
+    }
+
+    .head-left > img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .site-name {
+        font-size: 17px;
+    }
+
+    .head-center {
+        padding: 0 10px;
+    }
+
+    .head-center input {
+        height: 40px;
+        padding: 0 12px;
+        font-size: 13px;
+    }
+
+    .head-right {
+        gap: 6px;
+    }
+
+    .main-box {
+        padding: 22px 16px;
+    }
+
+    .head-box h1,
+    .conversation-heading h1 {
+        font-size: 21px;
+    }
+
+    .conversation-item {
+        gap: 10px;
+        padding: 12px 10px;
+    }
+
+    .conversation-content {
+        gap: 8px;
+    }
+
+    .sender {
+        width: 90px;
+    }
+
+    .conversation-date {
+        display: none;
+    }
+
+    .conversation-actions {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .conversation-content .excerpt {
+        display: none;
+    }
+
+    .conversation-content {
+        min-width: 0;
+    }
+
+    .message-item,
+    .message-expanded {
+        padding: 16px 14px;
+    }
+
+    .message-header {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .message-meta {
+        gap: 6px;
+    }
+
+    .message-meta time {
+        font-size: 10px;
+    }
+
+    .message-expanded .message-content {
+        margin-left: 0;
+    }
+
+    .message-preview {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .header {
+        padding: 0 10px;
+    }
+
+    .head-left {
+        gap: 6px;
+    }
+
+    .site-name {
+        display: none;
+    }
+
+    .head-center {
+        padding: 0 8px;
+    }
+
+    .head-center input {
+        height: 38px;
+        font-size: 12px;
+    }
+
+    .burger-menu,
+    .parameter,
+    .butt-profil-img {
+        width: 36px;
+        height: 36px;
+    }
+
+    .head-right {
+        gap: 2px;
+    }
+
+    .main-box {
+        margin-left: 60px;
+        padding: 18px 10px;
+    }
+
+    .sidebar {
+        width: 60px;
+        min-width: 60px;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .sidebar:hover {
+        width: 60px;
+        min-width: 60px;
+    }
+
+    .sidebar:hover .nav-link,
+    .sidebar:hover .compose-btn {
+        width: 44px;
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .sidebar:hover .nav-link span,
+    .sidebar:hover .compose-btn span,
+    .sidebar-pinned .sidebar .nav-link span,
+    .sidebar-pinned .sidebar .compose-btn span {
+        display: none;
+    }
+
+    .sidebar-pinned .sidebar {
+        width: 60px;
+        min-width: 60px;
+    }
+
+    .sidebar-pinned .sidebar .nav-link,
+    .sidebar-pinned .sidebar .compose-btn {
+        width: 44px;
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .sidebar-pinned .main-box {
+        margin-left: 60px;
+    }
+
+    .head-box {
+        align-items: flex-start;
+        gap: 8px;
+        flex-direction: column;
+    }
+
+    .head-box h1,
+    .conversation-heading h1 {
+        font-size: 19px;
+    }
+
+    .conversation-selection {
+        gap: 6px;
+    }
+
+    .conversation-content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .conversation-content .sender,
+    .conversation-content .recipient,
+    .conversation-content .subject {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .conversation-content .excerpt {
+        display: none;
+    }
+
+    .conversation-actions button {
+        width: 28px;
+        height: 28px;
+    }
+
+    .selection-toolbar {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .selection-toolbar span {
+        font-size: 12px;
+    }
+
+    .message-header {
+        flex-wrap: wrap;
+    }
+
+    .message-meta {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .sender-details strong,
+    .sender-details span {
+        overflow-wrap: anywhere;
+    }
+
+    .reply-container {
+        padding: 14px;
+    }
+
+    .compose-window {
+        width: calc(100vw - 20px);
+        max-width: none;
+        right: 10px;
+        bottom: 10px;
+    }
+}
