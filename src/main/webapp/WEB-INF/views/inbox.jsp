@@ -26,6 +26,8 @@
 
     <link rel="stylesheet" href="${ctx}/css/compose.css">
 
+    <link rel="stylesheet" href="${ctx}/css/responsive.css">
+
     <title>73-Mail - Boîte de réception</title>
 
 </head>
@@ -48,7 +50,7 @@
 
                 </button>
 
-                <img src="${ctx}/imagefile/logo.svg" alt="Logo 73-Mail">
+                <img src="${ctx}/imagefile/iconfile/logo.svg" alt="Logo 73-Mail">
 
                 <span class="site-name">73-Mail</span>
 
