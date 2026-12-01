@@ -228,143 +228,223 @@
 	
 	});
 	
-	
 	// =========================================
 	//       BOUTON ENVOYER
 	// =========================================
-	
+
 	const sendReplyButton = document.getElementById("send-reply-btn");
-	
-	sendReplyButton.addEventListener("click", () => {
-	
+
+	// Récupérer l'adresse depuis l'en-tête de la zone Répondre
+	const replyEmailElement = document.querySelector(".reply-email");
+
+	const replyRecipient = replyEmailElement
+	    ? replyEmailElement.textContent.replace(/[<>]/g, "").trim()
+	    : "";
+
+	const originalSubject =
+	    document.querySelector(".conversation-heading h1")?.textContent.trim() || "";
+
+	sendReplyButton.addEventListener("click", async () => {
+
 	    const content = replyTextarea.value.trim();
-	
+
 	    if (content === "") {
 	        replyTextarea.focus();
 	        return;
 	    }
-	
-	    // Créer la date actuelle
-	    const now = new Date();
-	
-	    const formattedDate = now.toLocaleString("fr-FR", {
-	        day: "2-digit",
-	        month: "short",
-	        year: "numeric",
-	        hour: "2-digit",
-	        minute: "2-digit"
-	    });
-	
-	    // Créer le nouveau message
-	    const newMessage = document.createElement("article");
-	
-	    newMessage.className = "message-item message-expanded";
-	    newMessage.setAttribute("aria-expanded", "true");
-	
-	    newMessage.innerHTML = `
-    <div class="message-header">
 
-        <div class="sender-info">
+	    if (!replyRecipient) {
+	        alert("Adresse du destinataire introuvable.");
+	        return;
+	    }
 
-            <div class="sender-avatar" data-current-avatar></div>
+	    // Préparer le sujet de la réponse
+	    const subject = originalSubject.startsWith("Re:")
+	        ? originalSubject
+	        : `Re: ${originalSubject}`;
 
-            <div class="sender-details">
-                <strong data-current-name></strong>
-                <span data-current-email></span>
-            </div>
+	    // Empêcher les doubles clics
+	    sendReplyButton.disabled = true;
 
-        </div>
+	    try {
 
-        <div class="message-meta">
+	        // Envoyer la réponse au SendServlet
+	        const response = await fetch(`${ctx}/send`, {
+	            method: "POST",
+	            headers: {
+	                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+	            },
+	            body: new URLSearchParams({
+	                to: replyRecipient,
+	                subject: subject,
+	                body: content
+	            })
+	        });
 
-            <time datetime="${now.toISOString()}">
-                ${formattedDate}
-            </time>
+	        // Vérifier si le serveur a accepté l'envoi
+	        if (!response.ok) {
 
-            <div class="message-actions">
+	            if (response.status === 400) {
+	                alert("Adresse du destinataire invalide.");
+	            } else if (response.status === 401) {
+	                alert("Vous devez vous reconnecter.");
+	            } else {
+	                alert("Erreur lors de l'envoi du message.");
+	            }
 
-                <button type="button"
-                    class="message-star-btn"
-                    aria-label="Ajouter aux favoris"
-                    aria-pressed="false">
-                    <img src="${asset("imagefile/iconfile/star.svg")}" alt="">
-                </button>
+	            return;
+	        }
 
-                <button type="button"
-                    class="message-delete-btn"
-                    aria-label="Supprimer ce message">
-                    <img src="${asset("imagefile/iconfile/trash.svg")}" alt="">
-                </button>
+	        // =========================================
+	        // L'ENVOI A RÉUSSI
+	        // =========================================
 
-            </div>
+	        // Créer la date actuelle
+	        const now = new Date();
 
-        </div>
+	        const formattedDate = now.toLocaleString("fr-FR", {
+	            day: "2-digit",
+	            month: "short",
+	            year: "numeric",
+	            hour: "2-digit",
+	            minute: "2-digit"
+	        });
 
-    </div>
+	        // Créer le nouveau message
+	        const newMessage = document.createElement("article");
 
-    <div class="message-preview"></div>
+	        newMessage.className = "message-item message-expanded";
+	        newMessage.setAttribute("aria-expanded", "true");
 
-    <div class="message-content">
-        <p></p>
-    </div>
-`;
+	        newMessage.innerHTML = `
+	            <div class="message-header">
+
+	                <div class="sender-info">
+
+	                    <div class="sender-avatar" data-current-avatar></div>
+
+	                    <div class="sender-details">
+	                        <strong data-current-name></strong>
+	                        <span data-current-email></span>
+	                    </div>
+
+	                </div>
+
+	                <div class="message-meta">
+
+	                    <time datetime="${now.toISOString()}">
+	                        ${formattedDate}
+	                    </time>
+
+	                    <div class="message-actions">
+
+	                        <button type="button"
+	                            class="message-star-btn"
+	                            aria-label="Ajouter aux favoris"
+	                            aria-pressed="false">
+	                            <img src="${asset("imagefile/iconfile/star.svg")}" alt="">
+	                        </button>
+
+	                        <button type="button"
+	                            class="message-delete-btn"
+	                            aria-label="Supprimer ce message">
+	                            <img src="${asset("imagefile/iconfile/trash.svg")}" alt="">
+	                        </button>
+
+	                    </div>
+
+	                </div>
+
+	            </div>
+
+	            <div class="message-preview"></div>
+
+	            <div class="message-content">
+	                <p></p>
+	            </div>
+	        `;
+
+	        // Insérer le contenu sans interpréter le texte comme HTML
+	        newMessage.querySelector(".message-content p").textContent = content;
+
+	        // Afficher l'identité de l'utilisateur connecté
+	        newMessage.querySelector("[data-current-avatar]").textContent =
+	            currentUserName.charAt(0).toUpperCase();
+
+	        newMessage.querySelector("[data-current-name]").textContent =
+	            currentUserName;
+
+	        newMessage.querySelector("[data-current-email]").textContent =
+	            currentUserEmail;
+
+	        // Générer l'aperçu
+	        const preview = content.length > 110
+	            ? content.substring(0, 110) + "..."
+	            : content;
+
+	        newMessage.querySelector(".message-preview").textContent = preview;
+
+	        // Préparer l'en-tête pour le clavier
+	        const header = newMessage.querySelector(".message-header");
+
+	        header.setAttribute("tabindex", "0");
+	        header.setAttribute("aria-expanded", "true");
+
+	        // Ajouter le message à la conversation
+	        messagesContainer.appendChild(newMessage);
+
+	        // Mettre à jour le nombre de messages
+	        const messageCount = document.querySelector(".conversation-heading span");
+
+	        const totalMessages =
+	            messagesContainer.querySelectorAll(".message-item").length;
+
+	        if (messageCount) {
+	            messageCount.textContent =
+	                `${totalMessages} messages dans cette conversation`;
+	        }
+
+	        // Vider la zone de réponse
+	        replyTextarea.value = "";
+
+	        // Faire défiler vers le nouveau message
+	        newMessage.scrollIntoView({
+	            behavior: "smooth",
+	            block: "end"
+	        });
+
+	        alert("Réponse envoyée avec succès !");
+
+	    } catch (error) {
+
+	        console.error("Erreur d'envoi :", error);
+
+	        alert("Impossible de contacter le serveur.");
+
+	    } finally {
+
+	        // Réactiver le bouton
+	        sendReplyButton.disabled = false;
+
+	    }
+
+	});
 	
-	    // Insérer le contenu sans interpréter le texte comme du HTML
-	    newMessage.querySelector(".message-content p").textContent = content;
 	
-		// Afficher l'identité de l'utilisateur connecté
+	// =========================================
+	// RETOUR AU DOSSIER D'ORIGINE
+	// =========================================
 
-		newMessage.querySelector("[data-current-avatar]").textContent =
-		    currentUserName.charAt(0).toUpperCase();
-
-		newMessage.querySelector("[data-current-name]").textContent =
-		    currentUserName;
-
-		newMessage.querySelector("[data-current-email]").textContent =
-		    currentUserEmail;
-			
-	    // Générer l'aperçu
-	    const preview = content.length > 110
-	        ? content.substring(0, 110) + "..."
-	        : content;
-	
-	    newMessage.querySelector(".message-preview").textContent = preview;
-	
-	    // Préparer l'en-tête pour le clavier
-	    const header = newMessage.querySelector(".message-header");
-	    header.setAttribute("tabindex", "0");
-	    header.setAttribute("aria-expanded", "true");
-	
-	    // Ajouter le message à la conversation
-	    messagesContainer.appendChild(newMessage);
-	
-	    // Mettre à jour le nombre de messages
-	    const messageCount = document.querySelector(".conversation-heading span");
-	
-	    const totalMessages = messagesContainer.querySelectorAll(".message-item").length;
-	
-	    messageCount.textContent =
-	        `${totalMessages} messages dans cette conversation`;
-	
-	    // Vider le formulaire
-	    replyTextarea.value = "";
-	
-	    // Faire défiler vers le nouveau message
-	    newMessage.scrollIntoView({
-	        behavior: "smooth",
-	        block: "end"
-	    });
-	
-	}); 
-	
-	/* =========================================
-	   RETOUR A INBOX
-	========================================= */
-	
 	const backButton = document.querySelector(".back-btn");
-	
+
+	const currentFolder = mainBox.dataset.currentFolder || "INBOX";
+
+	const returnUrl = currentFolder === "Sent"
+	    ? `${ctx}/sent`
+	    : `${ctx}/inbox`;
+
 	backButton.addEventListener("click", () => {
-	    window.location.href = `${ctx}/inbox`;
+	    window.location.href = returnUrl;
 	});
 	
 	/* =========================================
@@ -422,8 +502,7 @@
 	
 	    saveConversationReadState(false);
 	
-	    window.location.href = `${ctx}/inbox`;;
-	
+		window.location.href = returnUrl;	
 	});
 	
 	/* =========================================
@@ -459,6 +538,6 @@
 	        JSON.stringify(deletedConversations)
 	    );
 	
-	    window.location.href = `${ctx}/inbox`;
+	    window.location.href = returnUrl;
 	
 	});

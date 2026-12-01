@@ -185,6 +185,160 @@ public class MailService
 		}
 	}
 	
+	//Lire une conversation
+	public static List<MailMessage> lireConversation(Store store, String dossierOriginal, int numOriginal) throws MessagingException, IOException
+	{
+		List<MailMessage> messages = new ArrayList<>();
+		
+		//Lire le message original
+		MailMessage original = lireMessage(store, dossierOriginal, numOriginal);
+		messages.add(original);
+		
+		String sujetOriginal = normaliserSujet(original.getSubject());
+		String expediteurOriginal = original.getSenderEmail();
+		if(expediteurOriginal == null || expediteurOriginal.isEmpty())
+		{
+			return messages;
+		}
+		
+		Folder sent = store.getFolder("Sent");
+		
+		if(!sent.exists())
+		{
+			return messages;
+		}
+		
+		sent.open(Folder.READ_ONLY);
+		
+		try
+		{
+			Message[] envoyes = sent.getMessages();
+			
+			for(Message m : envoyes)
+			{
+				//sujet du message envoye
+				String sujetEnvoye = m.getSubject();
+				if(sujetEnvoye==null)
+				{
+					sujetEnvoye="";
+				}
+				
+				//verifier si le sujetcorrespond au mail original
+				if(!normaliserSujet(sujetEnvoye).equals(sujetOriginal))
+				{
+					continue;
+				}
+				
+				//verifier si le mail a ete envoye a l'expediteur original
+				Address[] destinataires = m.getRecipients(Message.RecipientType.TO);
+				
+				boolean destinataireCorrespond = false;
+				if(destinataires != null)
+				{
+					for(Address adresse : destinataires)
+					{
+						if(adresse instanceof InternetAddress)
+						{
+							String email = ((InternetAddress) adresse).getAddress();
+							
+							if(email != null && email.equalsIgnoreCase(expediteurOriginal))
+							{
+								destinataireCorrespond = true;
+								break;
+							}
+						}
+					}
+				}
+				
+				if(!destinataireCorrespond)
+				{
+					continue;
+				}
+				
+				//COnstruire le message envoye
+				String contenu = extraireTexte(m);
+				String nom = "Moi";
+				String email="";
+				
+				Address[] auteurs = m.getFrom();
+				
+				if(auteurs!= null && auteurs.length > 0 && auteurs[0] instanceof InternetAddress)
+				{
+					InternetAddress ia = (InternetAddress) auteurs[0];
+					
+					email = ia.getAddress();
+					
+					if(ia.getPersonal()!=null && !ia.getPersonal().isEmpty())
+					{
+						nom = ia.getPersonal();
+					}
+					else if(email != null && email.contains("@"))
+					{
+						nom = email.substring(0, email.indexOf('@'));
+					}
+				}
+				
+				String dateLabel = "";
+				String dateISO = "";
+				
+				Date date = m.getSentDate();
+				if(date != null)
+				{
+					dateLabel = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.FRENCH).format(date);
+					dateISO = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX").format(date);
+				}
+				
+				String preview = contenu.replace("\r", " ").replace("\n", " ").trim();
+				
+				preview = preview.substring(0, Math.min(preview.length(), 100));
+				
+				MailMessage reponse = new MailMessage(m.getMessageNumber(), sujetEnvoye, nom, email, dateLabel, dateISO, preview, contenu);
+				
+				messages.add(reponse);
+			}
+		}
+		finally
+		{
+			sent.close();
+		}
+		
+		//Trier les messages chronologiquement
+	    messages.sort((a, b) -> {
+	        String dateA = a.getDateISO();
+	        String dateB = b.getDateISO();
+
+	        if (dateA == null || dateA.isEmpty()) {
+	            return -1;
+	        }
+
+	        if (dateB == null || dateB.isEmpty()) {
+	            return 1;
+	        }
+
+	        return dateA.compareTo(dateB);
+	    });
+        
+	    return messages;
+	}
+	
+	//Normaliser le sujet pour comparer "Re: test" avec "test"
+	private static String normaliserSujet(String sujet)
+	{
+		if(sujet == null)
+		{
+			return "";
+		}
+		
+		sujet = sujet.trim();
+		//Retirer les prefixe Re: successifs
+		while(sujet.toLowerCase(Locale.ROOT).startsWith("re:"))
+		{
+			sujet = sujet.substring(3).trim();
+		}
+		
+		return sujet.toLowerCase();
+	}
+	
 	// cherche le premier texte lisible, y compris dans les mails à plusieurs parties
 	static String extraireTexte(Part p) throws MessagingException, IOException
 	{

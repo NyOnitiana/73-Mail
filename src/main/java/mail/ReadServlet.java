@@ -47,20 +47,31 @@ public class ReadServlet extends HttpServlet
 			resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Mail introuvable");
 			return;
 		}
-		resp.setContentType("text/plain; charset=UTF-8");
 		
 		try
 		{
 			Store store = MailService.connecter(user, pass);
 			MailMessage msg = MailService.lireMessage(store, dossier, num);
+			
+			//Charger l'original et ses reponses
+			List<MailMessage> messages = MailService.lireConversation(store, dossier, num);
 			store.close();
 			
+			// Information de la conversation
 			req.setAttribute("conversation", new MailResume(num, msg.getSenderName(), msg.getSubject(), "", msg.getDateLabel(), true, false));
-			req.setAttribute("messages", List.of(msg));
-			req.setAttribute("messageCount", 1);
-			req.setAttribute("replyRecipientName", msg.getSenderName());
-			req.setAttribute("replyRecipientEmail", msg.getSenderEmail());
-			req.getRequestDispatcher("WEB-INF/views/conversation.jsp").forward(req, resp);
+			req.setAttribute("currentFolder", dossier);
+			
+			//Liste complete des messages
+			req.setAttribute("messages", messages);
+			
+			//Nombre reel de messages
+			req.setAttribute("messageCount", messages.size());
+			
+			//Destinataire de la reponse = expediteur du mail original
+			req.setAttribute("replyRecipientName", msg.getSenderEmail());
+			req.setAttribute("replyRecipientEmail", msg.getSenderName());
+			
+			req.getRequestDispatcher("/WEB-INF/views/conversation.jsp").forward(req, resp);
 		}
 		catch (MessagingException e)
 		{
