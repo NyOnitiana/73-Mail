@@ -303,3 +303,42 @@
 .conversation-item {
     cursor: pointer;
 }
+
+/* Chargement pendant la suppression */
+
+.delete-btn.is-loading img,
+#bulk-delete-btn.is-loading img {
+    visibility: hidden;
+}
+
+.delete-btn.is-loading,
+#bulk-delete-btn.is-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.delete-btn.is-loading::after,
+#bulk-delete-btn.is-loading::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: delete-spin 0.7s linear infinite;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@keyframes delete-spin {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}

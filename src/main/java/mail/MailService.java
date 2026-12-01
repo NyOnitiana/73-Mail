@@ -185,6 +185,94 @@ public class MailService
 		}
 	}
 	
+	//lister mail dans la corbeille
+	public static List<MailMessage> listerTrash(Store store) throws MessagingException, IOException
+	{
+		List<MailMessage> liste = new ArrayList<>();
+		
+		Folder dossier = store.getFolder("Trash");
+		
+		//verifier si le dossier existe
+		if(!dossier.exists())
+		{
+			return liste;
+		}
+		
+		dossier.open(Folder.READ_ONLY);
+		
+		try
+		{
+			for(Message m : dossier.getMessages())
+			{
+				int num = m.getMessageNumber();
+				
+				//Extraire le contenu
+				String contenu = extraireTexte(m);
+				
+				//sujet
+				String sujet = m.getSubject();
+				if(sujet==null || sujet.isEmpty())
+				{
+					sujet = "(sans sujet)";
+				}
+				
+				//expediteur
+				String nom = "inconnu";
+				String adresse = "";
+				Address[] auteurs = m.getFrom();
+				if(auteurs!=null && auteurs.length > 0 && auteurs[0] instanceof InternetAddress)
+				{
+					InternetAddress ia = (InternetAddress) auteurs[0];
+					adresse = ia.getAddress();
+					
+					nom = ia.getPersonal();
+					if(nom == null && adresse.contains("@"))
+					{
+						nom = adresse.substring(0, adresse.indexOf('@'));
+					}
+					else if(adresse != null)
+					{
+						nom = adresse;
+					}
+				}
+				
+				//date
+				String dateLabel = "";
+				String dateISO = "";
+				
+				Date date = m.getSentDate();
+				if(date == null)
+				{
+					date = m.getReceivedDate();
+				}
+				if(date != null)
+				{
+					dateLabel = new SimpleDateFormat("d MMM yyyy HH:mm", Locale.FRENCH).format(date);
+					dateISO = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX").format(date);
+				}
+				
+				//apercu
+				String apercu = contenu.replace("\r", " ").replace("\n", " ").trim();
+				if(apercu.length() > 100)
+				{
+					apercu = apercu.substring(0, 100);
+				}
+				
+				//creer l'objet MailMessage
+				MailMessage mail = new MailMessage(num, sujet, nom, adresse, dateLabel, dateISO, apercu, contenu);
+				
+				liste.add(mail);
+			}
+		}
+		finally
+		{
+			dossier.close(false);
+		}
+		
+		Collections.reverse(liste);
+		return liste;
+	}
+	
 	//Lire une conversation
 	public static List<MailMessage> lireConversation(Store store, String dossierOriginal, int numOriginal) throws MessagingException, IOException
 	{
@@ -447,5 +535,128 @@ public class MailService
 		}
 		Collections.reverse(liste);
 		return liste;
+	}
+	
+	//suppression de message
+	public static void supprimerMail(Store store, String currentFolder, int id) throws MessagingException
+	{
+		Folder source = store.getFolder(currentFolder);
+		Folder trash = store.getFolder("Trash");
+		
+		if(currentFolder.equals("Trash"))
+		{
+			source.open(Folder.READ_WRITE);
+			try
+			{
+				Message msg = source.getMessage(id);
+				msg.setFlag(Flags.Flag.DELETED, true);
+			}
+			finally
+			{
+				if(source.isOpen())
+				{
+					source.close(true);
+				}
+			}
+			
+		}
+		else if(currentFolder.equals("INBOX") || currentFolder.equals("Sent"))
+		{
+			if(!trash.exists())
+			{
+				trash.create(Folder.HOLDS_MESSAGES);				
+			}
+			
+			source.open(Folder.READ_WRITE);
+			trash.open(Folder.READ_WRITE);
+			
+			try
+			{
+				Message msg = source.getMessage(id);
+				//creer une copie
+				MimeMessage copie = new MimeMessage((MimeMessage) msg);
+				
+				//memoriser le dossier d'origine
+				copie.setHeader("X-Original-Folder", currentFolder);
+				
+				//conserver les indicateurs du message
+				copie.setFlags(msg.getFlags(), true);
+				
+				//ajouter la copie dans trash
+				copie.saveChanges();
+				trash.appendMessages(new Message[] { copie });
+				
+				//supprimer le message original
+				msg.setFlag(Flags.Flag.DELETED, true);
+			}
+			finally
+			{
+				if(trash.isOpen())
+				{
+					trash.close(false);
+				}
+				if(source.isOpen())
+				{
+					source.close(true);
+				}
+			}
+		}
+	}
+	
+	//restauration de message
+	public static void restaurerMail(Store store, int id) throws MessagingException
+	{
+		Folder trash = store.getFolder("Trash");
+		trash.open(Folder.READ_WRITE);
+		
+		Folder destination = null;
+		
+		try
+		{
+			//Recuperer le message dans Trash
+			Message msg = trash.getMessage(id);
+			
+			//recuperer le dossier d'origine
+			String[] originalFolder = msg.getHeader("X-Original-Folder");
+			
+			if(originalFolder == null || originalFolder.length == 0)
+			{
+				throw new MessagingException("Dossier d'origine introuvable");
+			}
+			
+			String dossierNom = originalFolder[0];
+			
+			//verifier que le dosssier est autorise
+			if(!dossierNom.equals("INBOX") && !dossierNom.equals("Sent"))
+			{
+				throw new MessagingException("Dossier d'origine invalide");
+			}
+			
+			destination = store.getFolder(dossierNom);
+			
+			//creer une copie du messsage
+			MimeMessage copie = new MimeMessage((MimeMessage) msg);
+			
+			//retirer l'en-tete utilise pour la restauration
+			copie.removeHeader("X-Original-Folder");;
+			
+			//conserver les indicateurs
+			copie.setFlags(msg.getFlags(), true);
+			destination.appendMessages(new Message[] { copie });
+			
+			//supprimer le message de trash
+			msg.setFlag(Flags.Flag.DELETED, true);
+		}
+		finally
+		{
+			if(destination != null && destination.isOpen())
+			{
+				destination.close(false);
+			}
+			if(trash.isOpen())
+			{
+				trash.close(true);
+			}
+		}
 	}
 }

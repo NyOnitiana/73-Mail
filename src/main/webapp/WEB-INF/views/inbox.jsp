@@ -353,14 +353,6 @@
 
                     </a>
 
-                    <a href="${ctx}/starred" class="nav-link">
-
-                        <img src="${ctx}/imagefile/iconfile/star.svg" alt="">
-
-                        <span>Favoris</span>
-
-                    </a>
-
                     <a href="${ctx}/trash" class="nav-link">
 
                         <img src="${ctx}/imagefile/iconfile/trash.svg" alt="">

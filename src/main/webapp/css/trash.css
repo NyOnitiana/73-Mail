@@ -1,0 +1,243 @@
+
+/* ========================================
+   73-MAIL - TRASH STYLES
+======================================== */
+
+
+/* 1. CONTENEUR PRINCIPAL */
+
+.main-container {
+    min-height: calc(100vh - var(--header-height));
+}
+
+.mail-content {
+    width: 100%;
+    padding: var(--space-xl);
+}
+
+
+/* 2. EN-TÊTE DE LA PAGE */
+
+.page-header {
+    margin-bottom: var(--space-lg);
+}
+
+.page-header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: var(--space-xs);
+    color: var(--color-text);
+}
+
+.page-header p {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+
+/* 3. CONTENEUR DES MESSAGES */
+
+.conversation-box {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.conversation-list {
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* 4. LIGNE D'UN MESSAGE */
+
+.conversation-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: 15px 20px;
+    min-height: 75px;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    transition: background-color 0.2s ease;
+}
+
+.conversation-item:last-child {
+    border-bottom: none;
+}
+
+.conversation-item:hover {
+    background-color: #FAFAFA;
+}
+
+
+/* 5. SÉLECTION */
+
+.conversation-selection {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.select-checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+}
+
+
+/* 6. INFORMATIONS DU MESSAGE */
+
+.conversation-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.conversation-sender {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--color-text);
+}
+
+.conversation-subject {
+    font-weight: 500;
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conversation-preview {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* 7. DATE */
+
+.conversation-date {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+    margin: 0 12px;
+    flex-shrink: 0;
+}
+
+
+/* 8. BOUTONS D'ACTION */
+
+.conversation-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
+    min-width: 190px;
+}
+
+.restore-btn,
+.delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    min-width: 85px;
+}
+
+.restore-btn {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.restore-btn:hover {
+    background-color: #c8e6c9;
+}
+
+.delete-btn {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.delete-btn:hover {
+    background-color: #F5C6C2;
+}
+
+/* 9. CORBEILLE VIDE */
+
+.empty-state {
+    text-align: center;
+    padding: 65px 20px;
+}
+
+.empty-state h3 {
+    font-size: 18px;
+    margin-bottom: var(--space-sm);
+    color: var(--color-text);
+}
+
+.empty-state p {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+
+/* 10. RESPONSIVE */
+
+@media screen and (max-width: 768px) {
+
+    .mail-content {
+        padding: var(--space-md);
+    }
+
+    .conversation-item {
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+        padding: 14px;
+    }
+
+    .conversation-info {
+        flex: 1 1 calc(100% - 35px);
+    }
+
+    .conversation-date {
+        margin-left: 32px;
+        margin-right: auto;
+    }
+
+    .conversation-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-left: 32px;
+    }
+
+    .restore-btn,
+    .delete-btn {
+        padding: 9px 12px;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+
+    .page-header h1 {
+        font-size: 22px;
+    }
+
+    .conversation-actions {
+        justify-content: flex-start;
+    }
+
+    .conversation-date {
+        font-size: 11px;
+    }
+
+}

@@ -1,7 +1,11 @@
 /* ========================================
    73-MAIL - INBOX JAVASCRIPT
    ======================================== */
+   const ctx = window.APP?.ctx || "";
 
+   function asset(path) {
+       return `${ctx}/${path}`;
+   }
 
 /* 1. GESTION DES FAVORIS */
 
@@ -107,54 +111,6 @@ function restoreReadStates() {
 
 }
 
-/* ========================================
-   RESTAURER LES CONVERSATIONS SUPPRIMÉES
-======================================== */
-
-function restoreDeletedConversations() {
-
-    const deletedConversations = JSON.parse(
-        localStorage.getItem("73mail-deleted-conversations") || "[]"
-    );
-
-    document.querySelectorAll(".conversation-item").forEach(conversation => {
-
-        const id = conversation.dataset.id;
-
-        if (deletedConversations.includes(id)) {
-            conversation.remove();
-        }
-
-    });
-
-}
-
-/* ========================================
-   SAUVEGARDE DES CONVERSATIONS SUPPRIMÉES
-======================================== */
-
-function saveDeletedConversation(conversation) {
-
-    const id = conversation.dataset.id;
-
-    if (!id) return;
-
-    const deletedConversations = JSON.parse(
-        localStorage.getItem("73mail-deleted-conversations") || "[]"
-    );
-
-    if (!deletedConversations.includes(id)) {
-
-        deletedConversations.push(id);
-
-        localStorage.setItem(
-            "73mail-deleted-conversations",
-            JSON.stringify(deletedConversations)
-        );
-
-    }
-
-}
 
 /* ========================================
    4. SYNCHRONISATION DES ICONES
@@ -205,18 +161,33 @@ function updateReadIcons() {
 
     if (hasUnread) {
 
-        bulkReadIcon.src = "imagefile/iconfile/mail-open.svg";
+        bulkReadIcon.src = asset("imagefile/iconfile/mail-dot.svg");
 
         bulkReadButton.setAttribute("aria-label", "Marquer comme lu");
 
     } else {
 
-        bulkReadIcon.src = "imagefile/iconfile/mail-dot.svg";
+        bulkReadIcon.src = asset("imagefile/iconfile/mail-dot.svg");
 
         bulkReadButton.setAttribute("aria-label", "Marquer comme non lu");
 
     }
 
+}
+
+/* ========================================
+   MISE A JOUR DU COMPTEUR INBOX
+   ======================================== */
+
+function updateInboxCount() {
+
+    const count = document.querySelectorAll(".conversation-item").length;
+
+    const counter = document.getElementById("nb-box");
+
+    counter.textContent = count + (count > 1
+        ? " conversations"
+        : " conversation");
 }
 
 
@@ -302,57 +273,114 @@ bulkReadButton.addEventListener("click", () => {
    7. ACTION GROUPEE : SUPPRESSION
    ======================================== */
 
-bulkDeleteButton.addEventListener("click", () => {
+bulkDeleteButton.addEventListener("click", async () => {
 
     const selectedCheckboxes = document.querySelectorAll(
         ".select-checkbox:checked"
     );
 
-    selectedCheckboxes.forEach(checkbox => {
+    const conversations = Array.from(selectedCheckboxes).map(checkbox =>
+        checkbox.closest(".conversation-item")
+    );
 
-        const conversation = checkbox.closest(".conversation-item");
+    if (conversations.length === 0) return;
+	bulkDeleteButton.disabled = true;
+	bulkDeleteButton.classList.add("is-loading");
 
-        // Enregistrer la suppression
-        saveDeletedConversation(conversation);
+    let errors = 0;
 
-        // Retirer la conversation de l'affichage
-        conversation.remove();
+    for (const conversation of conversations) {
 
-    });
+        const id = conversation.dataset.id;
 
-    // Actualiser la toolbar et le compteur
+        try {
+
+            const response = await fetch(`${window.APP?.ctx || ""}/delete`, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+
+                body: new URLSearchParams({
+                    id: id,
+                    currentFolder: "INBOX"
+                })
+
+            });
+
+            if (response.ok) {
+                conversation.remove();
+            } else {
+                errors++;
+            }
+
+        } catch (error) {
+            console.error(error);
+            errors++;
+        }
+
+    }
+
     updateSelection();
+	updateInboxCount();
+
+    if (errors > 0) {
+        alert(`${errors} mail(s) n'ont pas pu être supprimés.`);
+    }
+	bulkDeleteButton.disabled = false;
+	bulkDeleteButton.classList.remove("is-loading");
 
 });
-
 /* ========================================
    8. SUPPRESSION INDIVIDUELLE
    ======================================== */
 
-const deleteButtons = document.querySelectorAll(".delete-btn");
+   document.querySelectorAll(".delete-btn").forEach(button => {
+       button.addEventListener("click", async (e) => {
+           e.stopPropagation();
 
-deleteButtons.forEach(button => {
+           const conversation = button.closest(".conversation-item");
+           const id = conversation.dataset.id;
+		   button.disabled = true;
+		   button.classList.add("is-loading");
 
-    button.addEventListener("click", () => {
+           try {
+               const response = await fetch(`${window.APP?.ctx || ""}/delete`, {
+                   method: "POST",
+                   headers: {
+                       "Content-Type": "application/x-www-form-urlencoded"
+                   },
+                   body: new URLSearchParams({
+                       id: id,
+                       currentFolder: "INBOX"
+                   })
+               });
+			   
+			   console.log("Statut HTTP :", response.status);
+			   console.log("Réponse reçue :", response);
 
-        const conversation = button.closest(".conversation-item");
+               if (response.ok) {
+                   conversation.remove();
+                   updateSelection();
+				   updateInboxCount();
+               } else {
+                   alert("Erreur lors de la suppression du mail.");
+               }
 
-        if (conversation) {
+           } catch (error) {
+               console.error(error);
+               alert("Impossible de contacter le serveur.");
+           }
+		   finally {
+		       await new Promise(resolve => setTimeout(resolve, 500));
 
-            // Enregistrer la suppression
-            saveDeletedConversation(conversation);
-
-            // Retirer la conversation de l'affichage
-            conversation.remove();
-        }
-
-        // Actualiser le compteur et la toolbar
-        updateSelection();
-
-    });
-
-});
-
+		       button.disabled = false;
+		       button.classList.remove("is-loading");
+		   }
+       });
+   });
 /* ========================================
    OUVRIR UNE CONVERSATION
    ======================================== */
@@ -381,7 +409,6 @@ document.querySelectorAll(".conversation-item").forEach(conversation => {
 });
 
 // Synchronisation initiale
-restoreDeletedConversations();
 
 restoreReadStates();
 

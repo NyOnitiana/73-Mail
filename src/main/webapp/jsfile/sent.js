@@ -102,23 +102,59 @@ checkboxes.forEach(checkbox => {
 
    deleteButtons.forEach(button => {
 
-       button.addEventListener("click", (event) => {
+       button.addEventListener("click", async (event) => {
 
-           // Empêcher le clic de remonter vers la ligne
            event.stopPropagation();
 
-           // Récupérer la ligne du message
            const messageItem = button.closest(".conversation-item");
+           const id = messageItem.dataset.id;
+		   button.disabled = true;
+		   button.classList.add("is-loading");
 
-           // Supprimer visuellement le message
-           messageItem.remove();
+           try {
 
-           // Actualiser la sélection
-           updateSelection();
-		   
-		   
-		   // Actualiser le compteur et l'état vide
-		   updateSentDisplay();
+               const response = await fetch(`${window.APP?.ctx || ""}/delete`, {
+
+                   method: "POST",
+
+                   headers: {
+                       "Content-Type": "application/x-www-form-urlencoded"
+                   },
+
+                   body: new URLSearchParams({
+                       id: id,
+                       currentFolder: "Sent"
+                   })
+
+               });
+
+               if (response.ok) {
+
+                   messageItem.remove();
+
+                   updateSelection();
+
+                   updateSentDisplay();
+
+               } else {
+
+                   alert("Erreur lors de la suppression du mail.");
+
+               }
+
+           } catch (error) {
+
+               console.error(error);
+
+               alert("Impossible de contacter le serveur.");
+
+           }
+		   finally {
+		       await new Promise(resolve => setTimeout(resolve, 500));
+
+		       button.disabled = false;
+		       button.classList.remove("is-loading");
+		   }
 
        });
 
@@ -130,25 +166,74 @@ checkboxes.forEach(checkbox => {
 
    if (bulkDeleteButton) {
 
-       bulkDeleteButton.addEventListener("click", () => {
+       bulkDeleteButton.addEventListener("click", async () => {
 
            const selectedCheckboxes = document.querySelectorAll(
                ".select-checkbox:checked"
            );
 
-           selectedCheckboxes.forEach(checkbox => {
+           const messageItems = Array.from(selectedCheckboxes).map(checkbox =>
+               checkbox.closest(".conversation-item")
+           );
 
-               const messageItem = checkbox.closest(".conversation-item");
+           if (messageItems.length === 0) return;
+		   bulkDeleteButton.disabled = true;
+		   bulkDeleteButton.classList.add("is-loading");
 
-               messageItem.remove();
+           let errors = 0;
 
-           });
+           for (const messageItem of messageItems) {
 
-		   // Actualiser la sélection
-		   updateSelection();
+               const id = messageItem.dataset.id;
 
-		   // Actualiser le compteur et l'état vide
-		   updateSentDisplay();
+               try {
+
+                   const response = await fetch(`${window.APP?.ctx || ""}/delete`, {
+
+                       method: "POST",
+
+                       headers: {
+                           "Content-Type": "application/x-www-form-urlencoded"
+                       },
+
+                       body: new URLSearchParams({
+                           id: id,
+                           currentFolder: "Sent"
+                       })
+
+                   });
+
+                   if (response.ok) {
+
+                       messageItem.remove();
+
+                   } else {
+
+                       errors++;
+
+                   }
+
+               } catch (error) {
+
+                   console.error(error);
+
+                   errors++;
+
+               }
+
+           }
+
+           updateSelection();
+
+           updateSentDisplay();
+
+           if (errors > 0) {
+
+               alert(`${errors} message(s) n'ont pas pu être supprimés.`);
+
+           }
+		   bulkDeleteButton.disabled = false;
+		   bulkDeleteButton.classList.remove("is-loading");
 
        });
 
