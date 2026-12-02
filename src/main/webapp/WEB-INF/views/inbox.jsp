@@ -323,7 +323,7 @@
 
         <div class="app-body">
 
-            <!-- ================= BARRE LATÉRALE ================= -->
+            <!-- ================= SIDEBAR ================= -->
 
             <aside class="sidebar" id="sidebar">
 
@@ -352,7 +352,10 @@
                         <span>Envoyés</span>
 
                     </a>
-                    
+                    <a href="${ctx}/chat" class="nav-link">
+	                    <img src="${ctx}/imagefile/iconfile/messages-circle.svg" alt="">
+	                    <span>Chat</span>
+	                </a>
                     
 					<a href="${ctx}/calls" class="nav-link">
 					
