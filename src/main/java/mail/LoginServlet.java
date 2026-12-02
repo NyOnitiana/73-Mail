@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import jakarta.mail.Store;
 import jakarta.mail.MessagingException;
@@ -74,10 +75,29 @@ public class LoginServlet extends HttpServlet
 			req.getRequestDispatcher("WEB-INF/views/login.jsp").forward(req, resp);
 			return;
 		}
+
+				// Identifiant utilisé par 73-Chat
+		String chatUser = loginOk;
+		
+		// Si loginOk contient une adresse email,
+		// récupérer uniquement la partie avant @
+		int atIndex = chatUser.indexOf('@');
+		
+		if (atIndex >= 0)
+		{
+		    chatUser = chatUser.substring(0, atIndex);
+		}
+		
+		// Uniformiser en minuscules
+		chatUser = chatUser.toLowerCase(Locale.ROOT);
+
 		
 		HttpSession session = req.getSession();
 		session.setAttribute("user", loginOk);
 		session.setAttribute("pass", pass);
+
+		session.setAttribute("chatUser", chatUser);
+		
 		resp.sendRedirect(req.getContextPath() + "/inbox");
 	}
 }
