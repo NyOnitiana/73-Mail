@@ -1,0 +1,401 @@
+/* ========================================
+   73-MAIL - CHAT
+   Utilise les variables de base.css
+   (base.css doit être chargé AVANT ce fichier)
+   ======================================== */
+
+
+/* 1. CONTENEUR GÉNÉRAL
+
+   Le chat occupe exactement la hauteur de l'écran, et la PAGE ne défile jamais.
+   Seules deux zones défilent : la liste des contacts et les messages.
+
+   --chat-offset = hauteur à retirer (en-tête de l'application).
+   Aujourd'hui 0. Quand l'en-tête sera ajouté, mets :
+       .chat-box { --chat-offset: var(--header-height); }
+*/
+
+.chat-box {
+    --chat-offset: 0px;
+
+    height: calc(100vh - var(--chat-offset));
+    height: calc(100dvh - var(--chat-offset));   /* écrans mobiles : barre d'adresse */
+
+    padding: var(--space-md);
+    overflow: hidden;
+}
+
+.chat-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+
+/* 2. COLONNE DE GAUCHE : EN-TÊTE FIXE / LISTE QUI DÉFILE / PIED FIXE */
+
+.chat-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--color-border);
+}
+
+/* En-tête : ne rétrécit jamais, reste en haut */
+.chat-sidebar-title {
+    flex-shrink: 0;
+    padding: var(--space-md) var(--space-lg);
+    font-size: 16px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* Corps : prend toute la place restante et défile seul */
+.chat-sidebar-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;      /* le défilement ne "passe" pas à la page */
+}
+
+/* Pied : ne rétrécit jamais, reste en bas */
+.chat-sidebar-footer {
+    flex-shrink: 0;
+    padding: var(--space-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.chat-contacts {
+    list-style: none;
+    padding: var(--space-sm);
+}
+
+.contact-item + .contact-item {
+    margin-top: var(--space-xs);
+}
+
+.contact-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    text-align: left;
+
+    transition: background-color 0.15s ease;
+}
+
+/* Avatar : cercle avec l'initiale */
+
+.contact-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+
+    border-radius: 50%;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+}
+
+.avatar-0 { background-color: #1a73e8; }   /* bleu   */
+.avatar-1 { background-color: #188038; }   /* vert   */
+.avatar-2 { background-color: #d93025; }   /* rouge  */
+.avatar-3 { background-color: #c26401; }   /* orange */
+.avatar-4 { background-color: #8430ce; }   /* violet */
+.avatar-5 { background-color: #0b7285; }   /* turquoise */
+.contact-name {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+
+.contact-btn:hover {
+    background-color: var(--color-background);
+}
+
+.contact-item.active .contact-btn {
+    background-color: var(--color-primary-light);
+    font-weight: 700;
+}
+
+
+/* Bouton "Retour à 73-Mail" */
+
+.chat-return-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    width: 100%;
+    padding: 10px var(--space-md);
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+    font-weight: 500;
+
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.chat-return-btn img {
+    width: 18px;
+    height: 18px;
+}
+
+.chat-return-btn:hover {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary);
+}
+
+
+/* 3. PANNEAU DE DROITE : EN-TÊTE FIXE / MESSAGES QUI DÉFILENT / SAISIE FIXE */
+
+.chat-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;                  /* indispensable pour que les messages défilent */
+}
+
+.chat-header {
+    flex-shrink: 0;
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.chat-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+
+/* 4. MESSAGES (seule zone qui défile à droite) */
+
+.chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+
+    background-color: var(--color-background);
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;                 /* une bulle ne s'écrase pas quand il y en a beaucoup */
+    max-width: 70%;
+}
+
+.message.received {
+    align-self: flex-start;
+}
+
+.message.sent {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.message-bubble {
+    padding: 10px var(--space-md);
+    border-radius: var(--radius-md);
+    line-height: 1.4;
+
+    white-space: pre-wrap;          /* respecte les retours à la ligne */
+    overflow-wrap: anywhere;        /* un long mot ne déborde pas */
+}
+
+.message.received .message-bubble {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-bottom-left-radius: var(--space-xs);
+}
+
+.message.sent .message-bubble {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+    border-bottom-right-radius: var(--space-xs);
+}
+
+.message-time {
+    margin-top: var(--space-xs);
+    padding: 0 var(--space-xs);
+    font-size: 11px;
+    color: var(--color-text-secondary);
+}
+
+
+/* 5. ÉTATS VIDES ET STATUT */
+
+.chat-empty {
+    margin: auto;
+    padding: var(--space-lg);
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
+.chat-empty[hidden] {
+    display: none;                  /* sinon un display plus haut annule hidden */
+}
+
+#contacts-empty {
+    margin: var(--space-lg) 0;
+    font-size: 13px;
+}
+
+.chat-status {
+    flex-shrink: 0;
+    min-height: 20px;               /* évite un saut de mise en page */
+    padding: var(--space-xs) var(--space-lg);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* 6. SAISIE (fixe en bas) */
+
+.chat-form {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-lg);
+    border-top: 1px solid var(--color-border);
+}
+
+.chat-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px var(--space-md);
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+}
+
+.chat-form input::placeholder {
+    color: var(--color-text-secondary);
+}
+
+.chat-form input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.chat-form button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+
+    background-color: var(--color-primary);
+    border: 0;
+    border-radius: 50%;
+
+    transition: background-color 0.15s ease;
+}
+
+.chat-form button:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+}
+
+.chat-form button img {
+    width: 20px;
+    height: 20px;
+}
+
+.chat-form input:disabled,
+.chat-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chat-form input:disabled {
+    background-color: var(--color-background);
+}
+
+
+/* 7. FOCUS CLAVIER */
+
+.contact-btn:focus-visible,
+.chat-return-btn:focus-visible,
+.chat-form button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+}
+
+
+/* 8. BARRES DE DÉFILEMENT DISCRÈTES */
+
+.chat-sidebar-body,
+.chat-messages {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+}
+
+
+/* 9. PETITS ÉCRANS : LA COLONNE DE GAUCHE SE RÉDUIT AUX AVATARS */
+
+@media (max-width: 700px) {
+
+    .chat-box {
+        padding: var(--space-sm);
+    }
+
+    .chat-layout {
+        grid-template-columns: 68px minmax(0, 1fr);
+    }
+
+    .chat-sidebar-title,
+    .contact-name,
+    .chat-return-btn span {
+        display: none;
+    }
+
+    .contact-btn {
+        justify-content: center;
+        padding: var(--space-sm);
+    }
+
+    .chat-sidebar-footer {
+        padding: var(--space-sm);
+    }
+
+    .chat-return-btn {
+        padding: var(--space-sm);
+    }
+
+    .message {
+        max-width: 85%;
+    }
+}
