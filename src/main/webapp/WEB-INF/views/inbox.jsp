@@ -352,6 +352,24 @@
                         <span>Envoyés</span>
 
                     </a>
+                    
+                    
+					<a href="${ctx}/calls" class="nav-link">
+					
+					    <img src="${ctx}/imagefile/iconfile/phone.svg" alt="">
+					
+					    <span>Appels</span>
+					
+					</a>
+					
+					<a href="${ctx}/meetings" class="nav-link">
+					
+					    <img src="${ctx}/imagefile/iconfile/video.svg" alt="">
+					
+					    <span>Réunions</span>
+					
+					</a>
+
 
                     <a href="${ctx}/trash" class="nav-link">
 

@@ -1,0 +1,62 @@
+.calls-page,
+.meetings-page {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+.call-panel, .meeting-panel {
+    padding: 24px;
+    margin: 20px 0;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+}
+
+.call-panel input, .meeting-panel input {
+    display: block;
+    width: 100%;
+    max-width: 450px;
+    padding: 12px;
+    margin: 12px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.call-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.call-actions button, .meeting-panel button {
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#remote-video {
+    width: 65%;
+    background: #111;
+    border-radius: 12px;
+}
+
+#local-video {
+    width: 25%;
+    background: #222;
+    border-radius: 12px;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.sidebar {
+    flex-shrink: 0;
+}

@@ -1,0 +1,10 @@
+@import url("calls.css");
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.sidebar {
+    flex-shrink: 0;
+}
