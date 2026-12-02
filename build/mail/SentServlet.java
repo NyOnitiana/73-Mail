@@ -1,0 +1,50 @@
+package mail;
+
+import java.io.IOException;
+import java.util.List;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.Store;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebServlet("/sent")
+public class SentServlet extends HttpServlet 
+{
+
+	private static final long serialVersionUID = 1L;
+	
+	@Override
+	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException
+	{
+		HttpSession session = req.getSession(false);
+		if(session == null || session.getAttribute("user") == null)
+		{
+			resp.sendRedirect(req.getContextPath() + "/login");
+			return;
+		}
+		
+		String user = (String) session.getAttribute("user");
+		String pass = (String) session.getAttribute("pass");
+		
+		try
+		{
+			Store store = MailService.connecter(user, pass);
+			List<MailEnvoye> envoyes = MailService.listerEnvoyes(store);
+			store.close();
+			
+			req.setAttribute("sentMessages", envoyes);
+			req.setAttribute("sentCount", envoyes.size());
+			req.getRequestDispatcher("/WEB-INF/views/sent.jsp").forward(req, resp);
+		}
+		catch(MessagingException e)
+		{
+			throw new ServletException(e);
+		}
+	}
+
+}
