@@ -351,6 +351,11 @@
 
                 </a>
 
+                <a href="${ctx}/chat" class="nav-link">
+                    <img src="${ctx}/imagefile/iconfile/messages-circle.svg" alt="">
+                    <span>Chat</span>
+                </a>
+
                 <a href="${ctx}/sent" class="nav-link active" aria-current="page">
                     <img src="${ctx}/imagefile/iconfile/send.svg" alt="">
                     <span>Envoyés</span>
