@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import chatDAO.ContactDAO;
+import chatDAO.MessageDAO;
 import util.ChatHttp;
 
 import jakarta.servlet.ServletException;
@@ -18,6 +19,8 @@ public class ChatServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
+    private final MessageDAO messageDAO = new MessageDAO();
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -28,15 +31,17 @@ public class ChatServlet extends HttpServlet {
         if (username == null) {
             response.sendError(
                     HttpServletResponse.SC_UNAUTHORIZED,
-                    "Vous devez vous connecter pour accéder au chat."
-            );
+                    "Vous devez vous connecter pour accéder au chat.");
             return;
         }
 
         try {
-            // Récupérer directement les logins des contacts.
-            List<String> contacts =
-                    ContactDAO.getChatContacts(username);
+            // Récupérer les personnes avec lesquelles l'utilisateur a échangé.
+            List<String> contacts = messageDAO.getChatContacts(username);
+
+            // recupere les personnes present dans ses contacts
+            List<String> savedContacts = ContactDAO.getChatContacts(username);
+            request.setAttribute("savedContacts", savedContacts);
 
             // Transmettre les données à la JSP.
             request.setAttribute("contacts", contacts);
@@ -48,14 +53,12 @@ public class ChatServlet extends HttpServlet {
         } catch (SQLException e) {
 
             getServletContext().log(
-                    "Impossible de charger les contacts de " + username,
-                    e
-            );
+                    "Impossible de charger les conversations de " + username,
+                    e);
 
             throw new ServletException(
                     "Erreur lors du chargement du chat.",
-                    e
-            );
+                    e);
         }
     }
 }

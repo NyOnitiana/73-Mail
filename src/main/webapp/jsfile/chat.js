@@ -11,6 +11,7 @@
     // 1. Elements de la page
     const contactsList = document.getElementById("chat-contacts");
     const chatTitle = document.getElementById("chat-title");
+    const addToContactsButton = document.getElementById("add-to-contacts-btn");
     const messagesBox = document.getElementById("chat-messages");
     const emptyMessage = document.getElementById("chat-empty");
     const statusLine = document.getElementById("chat-status");
@@ -41,6 +42,7 @@
 
     // 2. Etat de l'interface
     let currentUser = null;
+    const savedContacts = window.APP.savedContacts || [];
 
     // 3. Communication avec le serveur
     const transport = {
@@ -290,10 +292,67 @@
     }
 
     // 5. Sélectionner un contact et charger son historique
+    function updateAddToContactsButton(user) {
+        const alreadySaved = savedContacts.includes(user);
+
+        addToContactsButton.hidden = alreadySaved;
+    }
+
+    async function handleAddCurrentContact() {
+        if (!currentUser) return;
+
+        const user = currentUser;
+
+        addToContactsButton.disabled = true;
+        setStatus("Ajout du contact en cours...");
+
+        try {
+            const email = user + "@73mail.mg";
+
+            const response = await fetch(CTX + "/chat/add-contact", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Accept": "text/plain"
+                },
+                credentials: "same-origin",
+                body: new URLSearchParams({ email: email })
+            });
+
+            const result = await response.text();
+
+            if (response.ok || response.status === 409) {
+                if (!savedContacts.includes(user)) {
+                    savedContacts.push(user);
+                }
+
+                if (currentUser === user) {
+                    updateAddToContactsButton(user);
+                }
+
+                setStatus(
+                    response.ok
+                        ? "Contact ajouté avec succès."
+                        : "Ce contact est déjà enregistré."
+                );
+
+            } else {
+                setStatus(result || "Impossible d'ajouter ce contact.");
+            }
+
+        } catch (error) {
+            console.error("Erreur lors de l'ajout :", error);
+            setStatus("Erreur de communication avec le serveur.");
+
+        } finally {
+            addToContactsButton.disabled = false;
+        }
+    }
     async function selectContact(user) {
         currentUser = user;
         setStatus("");
         chatTitle.textContent = user;
+        updateAddToContactsButton(user);
 
         contactsList.querySelectorAll(".contact-item").forEach(item => {
             const contactName = item.querySelector(".contact-name").textContent.trim();
@@ -363,6 +422,7 @@
             closeAddContactModal();
         }
     });
+    addToContactsButton.addEventListener("click", handleAddCurrentContact);
 
     // Envoyer le formulaire.
     addContactForm.addEventListener("submit", handleAddContact);
@@ -378,7 +438,11 @@
 
     // 8. Messages reçus du WebSocket (y compris la confirmation de nos envois)
     transport.onMessage = message => {
+
         const other = message.from === ME ? message.to : message.from;
+
+        // Ajouter l'interlocuteur à la liste s'il n'y figure pas.
+        displayNewContact(other);
 
         if (other === currentUser) {
             addMessage(message);

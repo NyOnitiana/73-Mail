@@ -65,13 +65,11 @@
 
                         <header class="chat-header">
                             <h2 id="chat-title">Sélectionnez une discussion</h2>
-                        </header>
 
-                        <div id="chat-messages" class="chat-messages" aria-live="polite">
-                            <p id="chat-empty" class="chat-empty">
-                                Choisissez une personne à gauche.
-                            </p>
-                        </div>
+                            <button type="button" id="add-to-contacts-btn" class="add-to-contacts-btn" hidden>
+                                + Ajouter aux contacts
+                            </button>
+                        </header>
 
                         <p id="chat-status" class="chat-status" role="status" aria-live="polite"></p>
 
@@ -149,7 +147,12 @@
 
                 window.APP = {
                     ctx: chatConfig.dataset.ctx,
-                    user: currentUserElement.textContent.trim()
+                    user: currentUserElement.textContent.trim(),
+                    savedContacts: [
+                        <c:forEach var="contact" items="${savedContacts}" varStatus="status">
+                            "${contact}"${!status.last ? ',' : ''}
+                        </c:forEach>
+                    ]
                 };
             </script>
 
