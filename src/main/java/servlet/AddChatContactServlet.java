@@ -15,6 +15,8 @@ import jakarta.servlet.http.HttpSession;
 @WebServlet("/chat/add-contact")
 public class AddChatContactServlet extends HttpServlet {
 
+    private static final long serialVersionUID = 1L;
+
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -28,14 +30,15 @@ public class AddChatContactServlet extends HttpServlet {
             return;
         }
 
+        // Récupérer directement le login de l'utilisateur connecté.
         String utilisateur = (String) session.getAttribute("chatUser");
-        String emailUtilisateur = utilisateur + "@73mail.mg";
+
         String email = request.getParameter("email");
-        
+
         try {
             // Demander au DAO d'ajouter le contact.
             String resultat = ContactDAO.ajouterContact(
-                    emailUtilisateur,
+                    utilisateur,
                     email == null ? null : email.trim());
 
             // Traiter le résultat retourné par le DAO.
@@ -74,7 +77,6 @@ public class AddChatContactServlet extends HttpServlet {
 
         } catch (SQLException e) {
 
-            // Enregistrer les détails de l'erreur dans les logs de Tomcat.
             getServletContext().log("Erreur lors de l'ajout du contact", e);
 
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

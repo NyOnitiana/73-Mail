@@ -2,7 +2,6 @@ package chat;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 import chatDAO.ContactDAO;
@@ -35,23 +34,9 @@ public class ChatServlet extends HttpServlet {
         }
 
         try {
-            // Construire l'adresse e-mail de l'utilisateur connecté.
-            String emailUtilisateur = username + "@73mail.mg";
-
-            // Récupérer les contacts enregistrés dans chat_contacts.
-            List<String> emailsContacts =
-                    ContactDAO.getChatContacts(emailUtilisateur);
-
-            // Convertir les adresses e-mail en noms d'utilisateur.
-            List<String> contacts = new ArrayList<>();
-
-            for (String email : emailsContacts) {
-                int position = email.indexOf("@");
-
-                if (position > 0) {
-                    contacts.add(email.substring(0, position));
-                }
-            }
+            // Récupérer directement les logins des contacts.
+            List<String> contacts =
+                    ContactDAO.getChatContacts(username);
 
             // Transmettre les données à la JSP.
             request.setAttribute("contacts", contacts);

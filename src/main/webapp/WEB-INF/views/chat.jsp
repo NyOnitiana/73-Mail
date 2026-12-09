@@ -30,26 +30,26 @@
                                 +
                             </button>
                         </div>
+                        <div class="chat-sidebar-body">
+                            <ul id="chat-contacts" class="chat-contacts">
 
-                        <ul id="chat-contacts" class="chat-contacts">
+                                <c:forEach var="contact" items="${contacts}">
+                                    <li class="contact-item">
+                                        <button type="button" class="contact-btn">
+                                            <img src="${ctx}/imagefile/iconfile/user-round.svg" alt="">
+                                            <span class="contact-name">
+                                                <c:out value="${contact}" />
+                                            </span>
+                                        </button>
+                                    </li>
+                                </c:forEach>
 
-                            <c:forEach var="contact" items="${contacts}">
-                                <li class="contact-item">
-                                    <button type="button" class="contact-btn">
-                                        <img src="${ctx}/imagefile/iconfile/user-round.svg" alt="">
-                                        <span class="contact-name">
-                                            <c:out value="${contact}" />
-                                        </span>
-                                    </button>
-                                </li>
-                            </c:forEach>
+                            </ul>
 
-                        </ul>
-
-                        <p id="contacts-empty" class="chat-empty" <c:if test="${not empty contacts}">hidden</c:if>>
-                            Aucun contact pour le moment.
-                        </p>
-
+                            <p id="contacts-empty" class="chat-empty" <c:if test="${not empty contacts}">hidden</c:if>>
+                                Aucun contact pour le moment.
+                            </p>
+                        </div>
                         <!-- PIED : fixe en bas -->
                         <div class="chat-sidebar-footer">
                             <a href="${ctx}/inbox" class="chat-return-btn">
