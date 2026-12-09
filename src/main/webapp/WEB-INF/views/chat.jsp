@@ -70,7 +70,11 @@
                                 + Ajouter aux contacts
                             </button>
                         </header>
-
+						<div id="chat-messages" class="chat-messages" aria-live="polite">
+                            <p id="chat-empty" class="chat-empty">
+                                Choisissez une personne à gauche.
+                            </p>
+                        </div>
                         <p id="chat-status" class="chat-status" role="status" aria-live="polite"></p>
 
                         <form id="chat-form" class="chat-form" autocomplete="off">
