@@ -68,8 +68,8 @@ public class ReadServlet extends HttpServlet
 			req.setAttribute("messageCount", messages.size());
 			
 			//Destinataire de la reponse = expediteur du mail original
-			req.setAttribute("replyRecipientName", msg.getSenderEmail());
-			req.setAttribute("replyRecipientEmail", msg.getSenderName());
+			req.setAttribute("replyRecipientName", msg.getSenderName());
+			req.setAttribute("replyRecipientEmail", msg.getSenderEmail());
 			
 			req.getRequestDispatcher("/WEB-INF/views/conversation.jsp").forward(req, resp);
 		}

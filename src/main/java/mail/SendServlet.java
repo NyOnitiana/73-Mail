@@ -32,6 +32,7 @@ public class SendServlet extends HttpServlet
 		
 		req.setCharacterEncoding("UTF-8");
 		String to = req.getParameter("to");
+		System.out.println("DESTINATAIRE RECU = [" + to + "]");
 		String sujet = req.getParameter("subject");
 		String corps = req.getParameter("body");
 		
@@ -50,7 +51,7 @@ public class SendServlet extends HttpServlet
 		}
 		
 		String user = (String) session.getAttribute("user");
-		String from = user.contains("@") ? user : user + "@73mail.mg";
+		String from = user.contains("@") ? user : user + "@yuuki.mg";
 
 		MimeMessage msg;
 		try
@@ -59,15 +60,22 @@ public class SendServlet extends HttpServlet
 		}
 		catch (jakarta.mail.SendFailedException e)
 		{
-		    resp.sendError(HttpServletResponse.SC_BAD_REQUEST);   // adresse refusée
+		    e.printStackTrace();
+		    resp.sendError(
+		        HttpServletResponse.SC_BAD_REQUEST,
+		        e.getMessage()
+		    );
 		    return;
 		}
 		catch (MessagingException e)
 		{
-		    resp.sendError(HttpServletResponse.SC_BAD_GATEWAY);   // Postfix en panne
+		    e.printStackTrace();
+		    resp.sendError(
+		        HttpServletResponse.SC_BAD_GATEWAY,
+		        e.getMessage()
+		    );
 		    return;
 		}
-
 		try
 		{
 		    Store store = MailService.connecter(user, (String) session.getAttribute("pass"));

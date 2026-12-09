@@ -370,7 +370,7 @@
                     <div class="main-box"
                     	data-conversation-id="${Conversation.id}"
                     	data-current-user="<c:out value='${sessionScope.user}'/>"
-                    	data-reply-recipient="<c:out value='{replyRecipientEmail}'/>"
+                    	data-reply-recipient="<c:out value='${replyRecipientEmail}'/>"
                     	data-reply-subject="c:out value='${conversation.subject}'/>"
                     	data-current-folder="<c:out value = '${currentFolder}'/>">
                         <!-- ===== TOOLBAR ===== -->
