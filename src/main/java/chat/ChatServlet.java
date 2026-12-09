@@ -57,7 +57,7 @@ public class ChatServlet extends HttpServlet {
             request.setAttribute("contacts", contacts);
             request.setAttribute("username", username);
 
-            request.getRequestDispatcher("/WEB-INF/jspfile/chat.jsp")
+            request.getRequestDispatcher("/WEB-INF/views/chat.jsp")
                     .forward(request, response);
 
         } catch (SQLException e) {

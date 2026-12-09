@@ -12,64 +12,67 @@ import database.DBConnection;
 
 public class ContactDAO {
 
-    // Vérifie l'existence de l'utilisateur dans la base mail73.
-    private static boolean utilisateurExiste(String email) throws SQLException {
+// Vérifie l'existence de l'utilisateur dans la base mail73.
+private static boolean utilisateurExiste(String login) throws SQLException {
 
-        String sql = "SELECT login FROM utilisateurs WHERE login = ?";
+    String sql = "SELECT login FROM utilisateurs WHERE login = ?";
 
-        try (Connection conn = BaseDeDonnees.connecter();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+    try (Connection conn = BaseDeDonnees.connecter();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, email);
+        ps.setString(1, login);
 
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
-            }
+        try (ResultSet rs = ps.executeQuery()) {
+            return rs.next();
         }
     }
+}
 
-    // Ajoute un contact après avoir vérifié son existence et son unicité.
-    public static String ajouterContact(String utilisateur, String email)
-            throws SQLException {
 
-        if (email == null || email.trim().isEmpty()) {
-            return "INVALID_EMAIL";
-        }
+// Ajoute un contact après avoir vérifié son existence et son unicité.
+public static String ajouterContact(String utilisateur, String email)
+        throws SQLException {
 
-        email = email.trim();
-
-        if (utilisateur.equalsIgnoreCase(email)) {
-            return "SELF_CONTACT";
-        }
-
-        if (!utilisateurExiste(email)) {
-            return "NOT_FOUND";
-        }
-
-        String sql = """
-                INSERT INTO chat_contacts (user_id, contact_id)
-                VALUES (?, ?)
-                """;
-
-        try (Connection conn = DBConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, utilisateur);
-            ps.setString(2, email);
-
-            ps.executeUpdate();
-
-            return "ADDED";
-
-        } catch (SQLException e) {
-
-            if ("23000".equals(e.getSQLState())) {
-                return "ALREADY_EXISTS";
-            }
-
-            throw e;
-        }
+    if (email == null || email.trim().isEmpty() || !email.contains("@")) {
+        return "INVALID_EMAIL";
     }
+
+    email = email.trim();
+
+    String loginContact = email.substring(0, email.indexOf('@'));
+
+    if (utilisateur.equalsIgnoreCase(loginContact)) {
+        return "SELF_CONTACT";
+    }
+
+    if (!utilisateurExiste(loginContact)) {
+        return "NOT_FOUND";
+    }
+
+    String sql = """
+            INSERT INTO chat_contacts (user_id, contact_id)
+            VALUES (?, ?)
+            """;
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, utilisateur);
+        ps.setString(2, loginContact);
+
+        ps.executeUpdate();
+
+        return "ADDED";
+
+    } catch (SQLException e) {
+
+        if ("23000".equals(e.getSQLState())) {
+            return "ALREADY_EXISTS";
+        }
+
+        throw e;
+    }
+}
 
     // Récupère les contacts enregistrés d'un utilisateur.
     public static List<String> getChatContacts(String utilisateur) throws SQLException {

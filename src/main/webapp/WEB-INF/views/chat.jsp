@@ -8,6 +8,7 @@
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <link rel="stylesheet" href="${ctx}/css/base.css">
             <link rel="stylesheet" href="${ctx}/css/chat.css">
             <title>73-Mail - Discussions</title>
         </head>
@@ -49,6 +50,13 @@
                             Aucun contact pour le moment.
                         </p>
 
+                        <!-- PIED : fixe en bas -->
+                        <div class="chat-sidebar-footer">
+                            <a href="${ctx}/inbox" class="chat-return-btn">
+                                <img src="${ctx}/imagefile/iconfile/arrow-left.svg" alt="">
+                                <span>Retour à 73-Mail</span>
+                            </a>
+                        </div>
                     </aside>
 
 
