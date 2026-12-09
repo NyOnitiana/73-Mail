@@ -18,6 +18,14 @@
     const chatInput = document.getElementById("chat-input");
     const sendButton = document.getElementById("chat-send");
     const messageTemplate = document.getElementById("message-template");
+    const addContactButton = document.getElementById("add-contact-button");
+    const addContactModal = document.getElementById("add-contact-modal");
+    const closeContactModal = document.getElementById("close-contact-modal");
+    const addContactForm = document.getElementById("add-contact-form");
+    const contactEmailInput = document.getElementById("contact-email");
+    const addContactStatus = document.getElementById("add-contact-status");
+    const submitContactButton = document.getElementById("submit-contact");
+    const contactsEmpty = document.getElementById("contacts-empty");
 
     const MAX_LENGTH = 2000;
     const CTX = (window.APP && window.APP.ctx) || "";
@@ -133,6 +141,116 @@
         }
     };
 
+    // 3.5. Gestion de l'ajout de contact
+
+    // Ouvrir la fenêtre d'ajout.
+    function openAddContactModal() {
+        addContactModal.hidden = false;
+        addContactStatus.textContent = "";
+        contactEmailInput.value = "";
+        contactEmailInput.focus();
+    }
+
+    // Fermer la fenêtre d'ajout.
+    function closeAddContactModal() {
+        addContactModal.hidden = true;
+        addContactForm.reset();
+        addContactStatus.textContent = "";
+    }
+
+    // Ajouter visuellement un contact dans la liste.
+    function displayNewContact(username) {
+        // Éviter d'ajouter deux fois le même contact dans l'affichage.
+        const existingContacts = contactsList.querySelectorAll(".contact-name");
+
+        for (const contact of existingContacts) {
+            if (contact.textContent.trim() === username) {
+                return;
+            }
+        }
+
+        const firstLetter = username.charAt(0).toLowerCase();
+        const colorIndex = (firstLetter.charCodeAt(0) - 97) % 6;
+
+        const item = document.createElement("li");
+        item.className = "contact-item";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "contact-btn";
+
+        const avatar = document.createElement("span");
+        avatar.className = "contact-avatar avatar-" + colorIndex;
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = username.charAt(0).toUpperCase();
+
+        const name = document.createElement("span");
+        name.className = "contact-name";
+        name.textContent = username;
+
+        button.appendChild(avatar);
+        button.appendChild(name);
+        item.appendChild(button);
+
+        contactsList.appendChild(item);
+
+        // Masquer le message "Aucun contact".
+        if (contactsEmpty) {
+            contactsEmpty.hidden = true;
+        }
+    }
+
+    // Envoyer l'adresse e-mail au serveur.
+    async function handleAddContact(event) {
+        event.preventDefault();
+
+        const email = contactEmailInput.value.trim();
+
+        if (!email) {
+            addContactStatus.textContent = "Veuillez saisir une adresse e-mail.";
+            return;
+        }
+
+        submitContactButton.disabled = true;
+        addContactStatus.textContent = "Ajout en cours...";
+
+        try {
+            const response = await fetch(CTX + "/chat/add-contact", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Accept": "text/plain"
+                },
+                credentials: "same-origin",
+                body: new URLSearchParams({ email: email })
+            });
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                addContactStatus.textContent = result || "Impossible d'ajouter ce contact.";
+                return;
+            }
+
+            // Récupérer la partie avant @73mail.mg.
+            const username = email.split("@")[0];
+
+            displayNewContact(username);
+
+            addContactStatus.textContent = result || "Contact ajouté avec succès.";
+
+            // Fermer la fenêtre après un court instant.
+            setTimeout(closeAddContactModal, 800);
+
+        } catch (error) {
+            console.error("Erreur lors de l'ajout du contact :", error);
+            addContactStatus.textContent = "Erreur de communication avec le serveur.";
+
+        } finally {
+            submitContactButton.disabled = false;
+        }
+    }
+
     // 4. Fonctions d'affichage
     function setStatus(text) {
         statusLine.textContent = text;
@@ -233,6 +351,22 @@
     }
 
     // 7. Evenements de la page
+    // Ouvrir la fenêtre avec le bouton +.
+    addContactButton.addEventListener("click", openAddContactModal);
+
+    // Fermer avec le bouton Annuler.
+    closeContactModal.addEventListener("click", closeAddContactModal);
+
+    // Fermer en cliquant sur le fond sombre.
+    addContactModal.addEventListener("click", event => {
+        if (event.target === addContactModal) {
+            closeAddContactModal();
+        }
+    });
+
+    // Envoyer le formulaire.
+    addContactForm.addEventListener("submit", handleAddContact);
+
     contactsList.addEventListener("click", event => {
         const item = event.target.closest(".contact-item");
         if (!item) return;

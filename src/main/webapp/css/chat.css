@@ -399,3 +399,153 @@
         max-width: 85%;
     }
 }
+
+/* ========================================
+   10. AJOUT D'UN CONTACT
+   ======================================== */
+
+/* En-tête de la liste des discussions */
+
+.chat-sidebar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.chat-sidebar-heading .chat-sidebar-title {
+    padding: 0;
+    border: 0;
+}
+
+/* Bouton + */
+
+.add-contact-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+
+    background-color: var(--color-primary);
+    color: var(--color-text);
+    border: none;
+    border-radius: 50%;
+
+    font-size: 23px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.add-contact-button:hover {
+    background-color: var(--color-primary-hover);
+    transform: scale(1.08);
+}
+
+/* Fond sombre de la fenêtre */
+
+.add-contact-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: var(--space-md);
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.add-contact-modal[hidden] {
+    display: none;
+}
+
+/* Contenu de la fenêtre */
+
+.add-contact-content {
+    width: 100%;
+    max-width: 400px;
+    padding: var(--space-lg);
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.add-contact-content h2 {
+    margin-bottom: var(--space-lg);
+    font-size: 20px;
+}
+
+/* Formulaire */
+
+#add-contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+#add-contact-form input {
+    width: 100%;
+    padding: 11px var(--space-md);
+
+    background-color: var(--color-background);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+#add-contact-form input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+/* Message de résultat */
+
+#add-contact-status {
+    min-height: 18px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+/* Boutons Annuler et Ajouter */
+
+.add-contact-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+}
+
+.add-contact-actions button {
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#close-contact-modal {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+#submit-contact {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+    border: none;
+}
+
+#submit-contact:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+}
+
+#submit-contact:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

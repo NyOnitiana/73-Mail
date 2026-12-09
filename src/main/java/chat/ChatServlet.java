@@ -2,9 +2,10 @@ package chat;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
-import chatDAO.MessageDAO;
+import chatDAO.ContactDAO;
 import util.ChatHttp;
 
 import jakarta.servlet.ServletException;
@@ -13,43 +14,63 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
- * Affiche la page du chat et lui transmet les contacts de l'utilisateur connecte.
- * URL : /chat
- */
 @WebServlet("/chat")
 public class ChatServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
-    private final MessageDAO dao = new MessageDAO();
-
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // L'identite vient de la session creee par le systeme de connexion de 73-Mail.
+        // Récupérer l'utilisateur connecté.
         String username = ChatHttp.currentUser(request);
+
         if (username == null) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
-                    "Vous devez vous connecter pour acceder au chat.");
+            response.sendError(
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Vous devez vous connecter pour accéder au chat."
+            );
             return;
         }
 
         try {
-            // Recuperer les contacts depuis MySQL.
-            List<String> contacts = dao.getChatContacts(username);
+            // Construire l'adresse e-mail de l'utilisateur connecté.
+            String emailUtilisateur = username + "@73mail.mg";
 
-            // Transmettre les donnees a chat.jsp.
+            // Récupérer les contacts enregistrés dans chat_contacts.
+            List<String> emailsContacts =
+                    ContactDAO.getChatContacts(emailUtilisateur);
+
+            // Convertir les adresses e-mail en noms d'utilisateur.
+            List<String> contacts = new ArrayList<>();
+
+            for (String email : emailsContacts) {
+                int position = email.indexOf("@");
+
+                if (position > 0) {
+                    contacts.add(email.substring(0, position));
+                }
+            }
+
+            // Transmettre les données à la JSP.
             request.setAttribute("contacts", contacts);
             request.setAttribute("username", username);
 
-            request.getRequestDispatcher("/WEB-INF/views/chat.jsp")
-                   .forward(request, response);
+            request.getRequestDispatcher("/WEB-INF/jspfile/chat.jsp")
+                    .forward(request, response);
 
         } catch (SQLException e) {
-            getServletContext().log("Impossible de charger les contacts de " + username, e);
-            throw new ServletException("Erreur lors du chargement du chat.", e);
+
+            getServletContext().log(
+                    "Impossible de charger les contacts de " + username,
+                    e
+            );
+
+            throw new ServletException(
+                    "Erreur lors du chargement du chat.",
+                    e
+            );
         }
     }
 }
